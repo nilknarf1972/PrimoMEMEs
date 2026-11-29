@@ -327,7 +327,7 @@ test('HTTP server end to end with a mocked provider', async (t) => {
   assert.equal(saved.status, 201);
   const { record } = await saved.json();
   const list = await (await fetch(`${base}/api/styles`)).json();
-  assert.equal(list.styles.length, 1);
+  assert.equal(list.styles.filter((x) => !x.preset).length, 1); // presets are listed too
 
   const meme = await (await post('/api/compose', { styleId: record.id, subject: 'dog in a server room', topText: 'IT WORKS' })).json();
   assert.match(meme.prompt, /dog in a server room/);

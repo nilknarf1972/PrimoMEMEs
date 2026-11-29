@@ -3,26 +3,178 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PrimoImageSnatcher — steal the visual style of any image</title>
+  <title>PrimoMEMEs — snatch any style, make the meme</title>
   <link rel="stylesheet" href="/app.css" />
 </head>
 <body>
   <header class="top">
     <div>
       <p class="eyebrow">Primo IT Tech LLC · <span id="build">…</span></p>
-      <h1>Primo<span class="hl">Image</span>Snatcher</h1>
-      <p class="lede">Drop in any image. Get its visual DNA as <code>style.json</code>. Reuse it for every new meme.</p>
+      <h1>Primo<span class="hl">MEMEs</span></h1>
+      <p class="lede">Snatch the look of any image, then make the meme: text, drawing, colors, rotate and your watermark.</p>
     </div>
     <nav class="tabs" role="tablist">
-      <button class="tab active" data-view="snatch" role="tab">01 Snatch</button>
-      <button class="tab" data-view="library" role="tab">02 Library</button>
-      <button class="tab" data-view="meme" role="tab">03 Make a meme</button>
+      <button class="tab" data-view="studio" role="tab">01 Meme Studio</button>
+      <button class="tab" data-view="snatch" role="tab">02 Snatch a style</button>
+      <button class="tab" data-view="library" role="tab">03 Library</button>
+      <button class="tab" data-view="howto" role="tab">? How to</button>
     </nav>
   </header>
 
   <main>
-    <!-- 01 SNATCH -->
-    <section id="view-snatch" class="view">
+    <!-- 01 MEME STUDIO -->
+    <section id="view-studio" class="view">
+      <div class="studio">
+        <div class="stage-col">
+          <div class="toolbar" role="toolbar" aria-label="Canvas tools">
+            <div class="seg" role="group" aria-label="Mode">
+              <button id="modeMove" class="seg-btn active" title="Move and select text (V)">✥ Move</button>
+              <button id="modeDraw" class="seg-btn" title="Draw with the brush (B)">✎ Draw</button>
+            </div>
+            <span class="sep"></span>
+            <button id="rotL" class="icon" title="Rotate left 90°">⟲</button>
+            <button id="rotR" class="icon" title="Rotate right 90°">⟳</button>
+            <button id="flipH" class="icon" title="Flip horizontal">⇋</button>
+            <button id="flipV" class="icon" title="Flip vertical">⇅</button>
+            <span class="sep"></span>
+            <button id="undo" class="icon" title="Undo (Ctrl+Z)" disabled>↶</button>
+            <button id="redo" class="icon" title="Redo (Ctrl+Y)" disabled>↷</button>
+            <span class="grow"></span>
+            <button id="exportPng" class="primary">Download PNG</button>
+            <button id="copyPng" class="ghost">Copy image</button>
+          </div>
+          <div id="stage" class="stage" tabindex="0" aria-label="Meme canvas">
+            <canvas id="canvas" width="1080" height="1080"></canvas>
+            <p id="stageHint" class="stage-hint">Load an image, paste one (Ctrl+V), or start a blank canvas →</p>
+          </div>
+          <p id="studioStatus" class="status" role="status"></p>
+        </div>
+
+        <aside class="panel">
+          <details open>
+            <summary>Image</summary>
+            <div class="row">
+              <label class="btn ghost" for="studioFile">Load image</label>
+              <input id="studioFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+              <button id="useSnatched" class="ghost" disabled>Use snatched image</button>
+            </div>
+            <div class="row">
+              <select id="blankSize" aria-label="Blank canvas size">
+                <option value="1080x1080">Square 1080×1080</option>
+                <option value="1080x1350">Portrait 1080×1350</option>
+                <option value="1080x1920">Story 1080×1920</option>
+                <option value="1920x1080">Wide 1920×1080</option>
+              </select>
+              <button id="blank" class="ghost">Blank canvas</button>
+            </div>
+          </details>
+
+          <details open>
+            <summary>Style &amp; colors</summary>
+            <select id="studioStyle" aria-label="Style"></select>
+            <p class="muted small">Picking a style loads its palette and text look.</p>
+            <div id="swatches2" class="palette" aria-label="Palette"></div>
+            <div class="row">
+              <label class="small" for="colorPick">Custom</label>
+              <input id="colorPick" type="color" value="#ffffff" />
+              <span id="currentColor" class="mono small">#FFFFFF</span>
+            </div>
+            <p class="muted small">The selected color goes to the brush and to the selected text.</p>
+          </details>
+
+          <details open>
+            <summary>Text</summary>
+            <textarea id="newText" class="short" placeholder="Type your caption (Enter for a new line)"></textarea>
+            <div class="row">
+              <button id="addTop" class="ghost">+ Top</button>
+              <button id="addMid" class="ghost">+ Middle</button>
+              <button id="addBottom" class="ghost">+ Bottom</button>
+            </div>
+            <div id="textControls" class="controls" hidden>
+              <p class="label">Selected text</p>
+              <div class="row">
+                <select id="tFont" aria-label="Font">
+                  <option value="Impact">Impact</option>
+                  <option value="Arial Black">Arial Black</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Georgia">Georgia</option>
+                  <option value="Comic Sans MS">Comic Sans MS</option>
+                  <option value="Courier New">Courier New</option>
+                  <option value="Segoe UI">Segoe UI</option>
+                </select>
+                <label class="check"><input id="tCaps" type="checkbox" /> ALL CAPS</label>
+              </div>
+              <label class="slider">Size <input id="tSize" type="range" min="2" max="30" step="0.5" /></label>
+              <label class="slider">Outline <input id="tStroke" type="range" min="0" max="0.3" step="0.01" /></label>
+              <div class="row">
+                <span class="small">Fill</span><button id="tFillBtn" class="chipbtn" title="Use the selected color as fill"></button>
+                <span class="small">Outline</span><button id="tStrokeBtn" class="chipbtn" title="Use the selected color as outline"></button>
+              </div>
+              <label class="slider">Rotate <input id="tRot" type="range" min="-180" max="180" step="1" /></label>
+              <div class="row">
+                <button id="tEdit" class="ghost">Replace text</button>
+                <button id="tDup" class="ghost">Duplicate</button>
+                <button id="tDel" class="ghost danger">Delete</button>
+              </div>
+            </div>
+          </details>
+
+          <details open>
+            <summary>Draw</summary>
+            <label class="slider">Brush <input id="brush" type="range" min="0.2" max="6" step="0.1" value="1.2" /></label>
+            <div class="row">
+              <button id="clearDraw" class="ghost">Clear drawing</button>
+            </div>
+          </details>
+
+          <details open>
+            <summary>Watermark</summary>
+            <label class="check"><input id="wmOn" type="checkbox" checked /> Show watermark</label>
+            <input id="wmText" type="text" maxlength="60" value="@nilknarf1972" aria-label="Watermark text" />
+            <div class="row">
+              <select id="wmPos" aria-label="Watermark position">
+                <option value="br">Bottom right</option>
+                <option value="bl">Bottom left</option>
+                <option value="tr">Top right</option>
+                <option value="tl">Top left</option>
+                <option value="c">Center</option>
+              </select>
+            </div>
+            <label class="slider">Opacity <input id="wmOpacity" type="range" min="0.1" max="1" step="0.05" value="0.7" /></label>
+            <label class="slider">Size <input id="wmSize" type="range" min="1.5" max="8" step="0.25" value="3" /></label>
+          </details>
+
+          <details>
+            <summary>AI image prompt (optional)</summary>
+            <p class="muted small">Need a brand-new picture in this style? Build a prompt for Gemini or any image generator.</p>
+            <textarea id="subject" class="short" placeholder="What the image shows (e.g. a cat staring at a spreadsheet at 2am)"></textarea>
+            <div class="grid two tight">
+              <input id="topText" type="text" placeholder="Top caption" maxlength="140" />
+              <input id="bottomText" type="text" placeholder="Bottom caption" maxlength="140" />
+            </div>
+            <div class="row">
+              <select id="aspect" aria-label="Aspect ratio">
+                <option value="">Aspect: style's own</option>
+                <option value="1:1 square">1:1 square</option>
+                <option value="4:5 portrait">4:5 portrait</option>
+                <option value="9:16 vertical">9:16 vertical</option>
+                <option value="16:9 wide">16:9 wide</option>
+              </select>
+              <select id="mode" aria-label="Prompt length">
+                <option value="short">Short</option>
+                <option value="full">Full (with style.json)</option>
+              </select>
+              <button id="compose" class="primary">Build prompt</button>
+            </div>
+            <textarea id="memeOut" class="short" readonly placeholder="Prompt appears here"></textarea>
+            <button id="copyMeme" class="ghost" disabled>Copy prompt</button>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 02 SNATCH -->
+    <section id="view-snatch" class="view" hidden>
       <div class="grid two">
         <div class="card">
           <p class="label"><span class="num">01</span> Reference</p>
@@ -75,54 +227,55 @@
       </div>
     </section>
 
-    <!-- 02 LIBRARY -->
+    <!-- 03 LIBRARY -->
     <section id="view-library" class="view" hidden>
       <div class="row between">
-        <p class="label">Saved styles</p>
+        <p class="label">Styles · built-in presets first, then the ones you snatched</p>
         <button id="refresh" class="ghost">Refresh</button>
       </div>
       <div id="libraryGrid" class="lib"></div>
       <p id="libraryEmpty" class="muted" hidden>No saved styles yet. Snatch one first.</p>
     </section>
 
-    <!-- 03 MEME -->
-    <section id="view-meme" class="view" hidden>
+    <!-- HOW TO -->
+    <section id="view-howto" class="view" hidden>
       <div class="grid two">
-        <div class="card">
-          <p class="label">Style</p>
-          <select id="memeStyle" aria-label="Saved style"></select>
-          <p class="label">New subject</p>
-          <textarea id="subject" class="short" placeholder="What the meme shows (e.g. a cat staring at a spreadsheet at 2am)"></textarea>
-          <div class="grid two tight">
-            <input id="topText" type="text" placeholder="Top caption (optional)" maxlength="140" />
-            <input id="bottomText" type="text" placeholder="Bottom caption (optional)" maxlength="140" />
-          </div>
-          <div class="row">
-            <select id="aspect" aria-label="Aspect ratio">
-              <option value="">Aspect: keep the style's</option>
-              <option value="1:1 square">1:1 square</option>
-              <option value="4:5 portrait">4:5 portrait</option>
-              <option value="9:16 vertical">9:16 vertical</option>
-              <option value="16:9 wide">16:9 wide</option>
-            </select>
-            <select id="mode" aria-label="Prompt length">
-              <option value="short">Short prompt</option>
-              <option value="full">Full (with style.json)</option>
-            </select>
-            <button id="compose" class="primary">Build prompt</button>
-          </div>
+        <div class="card howto">
+          <h2>Make a meme in 60 seconds</h2>
+          <ol>
+            <li><b>Get a picture.</b> In <b>Meme Studio</b>, click <b>Load image</b>, press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste one, or click <b>Blank canvas</b>.</li>
+            <li><b>Pick a style</b> (top of the right panel). Its colors appear as swatches and new text uses its font and colors. <i>Classic Impact Meme</i> gives the white-text, black-outline look.</li>
+            <li><b>Add text.</b> Type a caption, then click <b>+ Top</b>, <b>+ Middle</b> or <b>+ Bottom</b>. Drag text on the picture to move it.</li>
+            <li><b>Style the text.</b> Click a text to select it, then change font, size, outline, rotation, ALL CAPS, or click a color and press <b>Fill</b> / <b>Outline</b>.</li>
+            <li><b>Draw</b> with <b>✎ Draw</b> mode: pick a color and brush size, then draw on the picture. Switch back to <b>✥ Move</b> to move text.</li>
+            <li><b>Rotate or flip</b> the whole picture with ⟲ ⟳ ⇋ ⇅. Text and drawings turn with it.</li>
+            <li><b>Watermark</b> is on by default (<code>@nilknarf1972</code>). Change the text, corner, size or opacity, or untick it.</li>
+            <li><b>Download PNG</b> or <b>Copy image</b> and post it.</li>
+          </ol>
         </div>
-        <div class="card">
-          <p class="label">Copy-ready prompt</p>
-          <textarea id="memeOut" readonly placeholder="Your prompt appears here. Paste it into Gemini, an image generator, or any model."></textarea>
-          <button id="copyMeme" class="ghost" disabled>Copy prompt</button>
-          <p class="muted small">The style locks the look; only the subject and captions change.</p>
+        <div class="card howto">
+          <h2>Snatch a style from any image</h2>
+          <ol>
+            <li>Open <b>Snatch a style</b> and drop, choose or paste an image.</li>
+            <li>Pick a provider (Gemini is set up) and click <b>Run forensic prompt</b>. You get a 7-layer <code>style.json</code>: colors, lighting, layout, materials, type and rules.</li>
+            <li>No key or the model is busy? Click <b>Copy prompt</b>, paste it into the Gemini app with your image, then paste the reply into the box and click <b>Check</b>.</li>
+            <li>Name it and <b>Save to library</b>. It now shows up in Meme Studio's style list.</li>
+            <li><b>Use snatched image</b> in Meme Studio puts the same picture on the canvas.</li>
+          </ol>
+          <h2>Shortcuts</h2>
+          <ul>
+            <li><kbd>V</kbd> move · <kbd>B</kbd> draw</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo</li>
+            <li><kbd>Delete</kbd> removes the selected text · double-click text to replace it</li>
+            <li>Arrow keys nudge the selected text (hold <kbd>Shift</kbd> for bigger steps)</li>
+          </ul>
+          <p class="muted small">Everything runs on this PC (127.0.0.1:4196). Images only leave it when you run a style extraction with an online provider.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="foot">Local only · runs on 127.0.0.1 · keys stay in <code>.env</code> on this PC</footer>
+  <footer class="foot">PrimoMEMEs · local only · runs on 127.0.0.1 · keys stay in <code>.env</code> on this PC</footer>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
-// PrimoImageSnatcher front end. Model output is only ever inserted with textContent (never innerHTML).
+// PrimoMEMEs front end. Model output is only ever inserted with textContent (never innerHTML).
+import { initStudio, applyStyle, setSnatchedAvailable } from './studio.js';
 const $ = (id) => document.getElementById(id);
 const MAX_SIDE = 1600; // downscale before upload: fewer tokens, well under the 12 MB limit
 const THUMB_SIDE = 320;
@@ -36,7 +37,7 @@ for (const tab of document.querySelectorAll('.tab')) {
 function showView(name) {
   for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t.dataset.view === name);
   for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== `view-${name}`;
-  if (name === 'library' || name === 'meme') loadLibrary();
+  if (name === 'library' || name === 'studio') loadLibrary().catch((e) => setStatus(e.message, 'err'));
 }
 
 // ---------- image intake ----------
@@ -70,6 +71,7 @@ async function takeFile(file) {
     $('fileInfo').textContent = `${state.image.name} · ${img.naturalWidth}×${img.naturalHeight} → sent as ${full.w}×${full.h} JPEG`;
     if (!$('styleName').value) $('styleName').value = (file.name || '').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').slice(0, 80);
     updateButtons();
+    setSnatchedAvailable(true);
     setStatus('Image ready.');
   };
   img.onerror = () => setStatus('Could not read that image.', 'err');
@@ -273,13 +275,16 @@ async function loadLibrary() {
       seg.style.flex = String(Math.max(Number(c.pct) || 0, 0.5));
       mini.append(seg);
     }
-    card.append(mini, el('h4', s.name), el('p', s.seed));
-    const meta = el('p', `${new Date(s.createdAt).toLocaleString()} · ${s.source?.provider || 'manual'}`);
+    const title = el('h4', s.name);
+    if (s.preset) title.append(' ', el('span', 'PRESET', 'badge'));
+    card.append(mini, title, el('p', s.seed));
+    const meta = el('p', s.preset ? 'Built-in preset' : `${new Date(s.createdAt).toLocaleString()} · ${s.source?.provider || 'manual'}`);
     const row = el('div', null, 'row');
-    const use = el('button', 'Make a meme', 'primary');
-    use.addEventListener('click', () => {
-      showView('meme');
-      $('memeStyle').value = s.id;
+    const use = el('button', 'Use in Studio', 'primary');
+    use.addEventListener('click', async () => {
+      showView('studio');
+      $('studioStyle').value = s.id;
+      await pickStudioStyle(s.id);
     });
     const dl = el('button', 'style.json', 'ghost');
     dl.addEventListener('click', async () => {
@@ -295,31 +300,55 @@ async function loadLibrary() {
       await api(`/api/styles/${encodeURIComponent(s.id)}`, { method: 'DELETE' });
       loadLibrary();
     });
-    row.append(use, dl, del);
+    row.append(use, dl);
+    if (!s.preset) row.append(del);
     card.append(meta, row);
     grid.append(card);
   }
-  const sel = $('memeStyle');
+  const sel = $('studioStyle');
   const keep = sel.value;
   sel.textContent = '';
-  if (!styles.length) {
-    const o = el('option', 'Save a style first');
-    o.value = '';
-    sel.append(o);
-  }
-  for (const s of styles) {
-    const o = el('option', s.name);
-    o.value = s.id;
-    sel.append(o);
+  const none = el('option', 'No style (plain white text)');
+  none.value = '';
+  sel.append(none);
+  for (const [label, rows] of [['Presets', styles.filter((x) => x.preset)], ['My styles', styles.filter((x) => !x.preset)]]) {
+    if (!rows.length) continue;
+    const g = el('optgroup');
+    g.label = label;
+    for (const s of rows) {
+      const o = el('option', s.name);
+      o.value = s.id;
+      g.append(o);
+    }
+    sel.append(g);
   }
   if (keep && styles.some((s) => s.id === keep)) sel.value = keep;
+  else if (!state.studioInit) {
+    state.studioInit = true;
+    sel.value = 'preset-classic-meme';
+    await pickStudioStyle('preset-classic-meme');
+  }
 }
+
+async function pickStudioStyle(id) {
+  if (!id) return applyStyle(null);
+  try {
+    const { record } = await api(`/api/styles/${encodeURIComponent(id)}`);
+    applyStyle(record);
+  } catch (err) {
+    setStatus(err.message, 'err');
+  }
+}
+$('studioStyle').addEventListener('change', (e) => pickStudioStyle(e.target.value));
 $('refresh').addEventListener('click', loadLibrary);
 
 // ---------- meme prompt ----------
 $('compose').addEventListener('click', async () => {
-  const styleId = $('memeStyle').value;
-  if (!styleId) return;
+  const styleId = $('studioStyle').value;
+  if (!styleId) {
+    $('memeOut').value = 'Pick a style first (Style & colors).';
+    return;
+  }
   try {
     const r = await api('/api/compose', {
       method: 'POST',
@@ -344,4 +373,6 @@ $('copyMeme').addEventListener('click', async () => {
   setTimeout(() => ($('copyMeme').textContent = 'Copy prompt'), 1500);
 });
 
+initStudio({ getSnatchedDataUrl: () => (state.image ? `data:${state.image.mimeType};base64,${state.image.base64}` : null) });
+showView('studio');
 loadConfig().catch((e) => setStatus(`Could not reach the server: ${e.message}`, 'err'));

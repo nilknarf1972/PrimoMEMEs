@@ -1,6 +1,18 @@
-# ChangeLOG — PrimoImageSnatcher (`primo-image-snatcher`)
+# ChangeLOG — PrimoMEMEs (`primo-memes`, formerly PrimoImageSnatcher)
 
-Version & build history for **PrimoImageSnatcher** under the Primo IT Tech LLC **Schema v1.1.0** standard (declared `productVersion: 1.0.0`).
+Version & build history for **PrimoMEMEs** under the Primo IT Tech LLC **Schema v1.1.0** standard (declared `productVersion: 2.0.0`).
+
+## [2.0.0] — 2026-11-29 (`Renamed to PrimoMEMEs + Meme Studio`)
+**Summary:** The project is now **PrimoMEMEs** (folder `C:\projects\PrimoMEMEs`, same port `127.0.0.1:4196`). A new **Meme Studio** canvas editor is the first tab; style snatching, the library and the AI prompt builder are kept.
+- **Meme Studio:** load, paste or drop an image, or start a blank canvas (square, portrait, story, wide). Add captions at the top, middle or bottom; drag to move; set font, size, outline, rotation, ALL CAPS, fill and outline color; duplicate, replace or delete text.
+- **Color palette:** swatches from the selected style plus white and black, and a custom color picker. The selected color drives the brush and the selected text.
+- **Draw:** freehand brush with adjustable size; clear drawing.
+- **Rotate & flip:** lossless 90° left/right and horizontal/vertical flips; text and drawings move with the picture.
+- **Watermark:** on by default with `@nilknarf1972`; text, corner or center, opacity and size are adjustable and remembered in this browser.
+- **Undo/redo** (Ctrl+Z / Ctrl+Y), keyboard nudging, **Download PNG** at full resolution (up to 2048 px), **Copy image** to the clipboard.
+- **5 built-in style presets** (read-only, listed first in the library): Classic Impact Meme, Red Editorial Infographic, Neon Night, Retro Newsprint, Pastel Pop. Each carries text defaults for the studio.
+- **How to** tab with step-by-step instructions and shortcuts.
+- Tests: 21/21 (`test/snatcher.test.mjs` + new `test/memes.test.mjs`). Still zero runtime dependencies; model output still rendered as text only.
 
 ## [1.1.1] — 2026-11-29 (`Clearer provider errors + Gemini 503 retry`)
 **Summary:** Gemini 503 (high demand) is retried up to twice with backoff. 429 with `limit: 0` is not retried. User-facing errors now say when Google is busy, when a model needs billing, or when the xAI account is out of credits.

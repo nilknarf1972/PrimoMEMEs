@@ -1,4 +1,4 @@
-// PrimoImageSnatcher: upload any image, extract its 7-layer visual style as style.json, reuse it for new memes.
+// PrimoMEMEs: snatch the visual style of any image as style.json, then make memes with it (text, drawing, watermark, presets).
 // Zero runtime dependencies. Binds to 127.0.0.1 by default; API keys stay server-side.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -9,6 +9,7 @@ import { loadDotEnv } from './src/env.mjs';
 import { FORENSIC_PROMPT, extractJson, validateStyle, composeMemePrompt } from './src/forensic.mjs';
 import { providerConfig, runExtraction, listGeminiModels } from './src/providers.mjs';
 import { createLibrary } from './src/library.mjs';
+import { getPreset, presetSummaries } from './src/presets.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const MAX_BODY_BYTES = 12 * 1024 * 1024;
@@ -16,7 +17,8 @@ export const MAX_BODY_BYTES = 12 * 1024 * 1024;
 const STATIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
-  '/app.css': ['app.css', 'text/css; charset=utf-8']
+  '/app.css': ['app.css', 'text/css; charset=utf-8'],
+  '/studio.js': ['studio.js', 'text/javascript; charset=utf-8']
 };
 
 export function loadBuildInfo() {
@@ -30,7 +32,7 @@ export function loadBuildInfo() {
   try {
     if (fs.existsSync(stampPath)) return JSON.parse(fs.readFileSync(stampPath, 'utf8'));
   } catch {}
-  return { schemaVersion: '1.1.0', org: 'Primo IT Tech LLC', app: 'primo-image-snatcher', productVersion: '1.0.0', headerStamp: '1.0.0+local' };
+  return { schemaVersion: '1.1.0', org: 'Primo IT Tech LLC', app: 'primo-memes', productVersion: '2.0.0', headerStamp: '1.0.0+local' };
 }
 
 function isCrossSiteWrite(req) {
@@ -129,10 +131,11 @@ export function createServer({ env = process.env, fetchFn = fetch, dataDir = pat
         const ids = await listGeminiModels({ apiKey: env.GEMINI_API_KEY.trim(), fetchFn });
         return send(res, 200, { ok: true, configured: cfg.gemini.model, configuredAvailable: ids.includes(cfg.gemini.model), models: ids });
       }
-      if (req.method === 'GET' && p === '/api/styles') return send(res, 200, { ok: true, styles: library.list() });
+      if (req.method === 'GET' && p === '/api/styles') return send(res, 200, { ok: true, styles: [...presetSummaries(), ...library.list()] });
       const styleMatch = p.match(/^\/api\/styles\/([^/]+)$/);
       if (req.method === 'GET' && styleMatch) {
-        const rec = library.get(decodeURIComponent(styleMatch[1]));
+        const id = decodeURIComponent(styleMatch[1]);
+        const rec = getPreset(id) || library.get(id);
         return rec ? send(res, 200, { ok: true, record: rec }) : send(res, 404, { ok: false, error: 'Style not found' });
       }
 
@@ -166,12 +169,13 @@ export function createServer({ env = process.env, fetchFn = fetch, dataDir = pat
         return send(res, 201, { ok: true, record: rec });
       }
       if (req.method === 'DELETE' && styleMatch) {
+        if (getPreset(decodeURIComponent(styleMatch[1]))) return send(res, 403, { ok: false, error: 'Built-in presets cannot be deleted' });
         const removed = library.remove(decodeURIComponent(styleMatch[1]));
         return removed ? send(res, 200, { ok: true }) : send(res, 404, { ok: false, error: 'Style not found' });
       }
       if (req.method === 'POST' && p === '/api/compose') {
         const body = await readJsonBody(req);
-        const style = body.styleId ? library.get(String(body.styleId))?.style : body.style;
+        const style = body.styleId ? (getPreset(String(body.styleId)) || library.get(String(body.styleId)))?.style : body.style;
         if (!style) return send(res, 404, { ok: false, error: 'Style not found' });
         const prompt = composeMemePrompt(style, {
           subject: body.subject,
@@ -185,7 +189,7 @@ export function createServer({ env = process.env, fetchFn = fetch, dataDir = pat
       return send(res, 404, { ok: false, error: 'Not found' });
     } catch (err) {
       const status = err.statusCode && err.statusCode >= 400 && err.statusCode < 600 ? err.statusCode : 500;
-      if (status === 500) console.error('[PrimoImageSnatcher]', err.message);
+      if (status === 500) console.error('[PrimoMEMEs]', err.message);
       if (!res.headersSent) send(res, status, { ok: false, error: status === 500 ? 'Internal error' : err.message });
       else res.end();
     }
@@ -199,6 +203,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   createServer().listen(port, host, () => {
     const cfg = providerConfig();
     const on = Object.entries(cfg).filter(([, v]) => v.enabled).map(([k, v]) => `${k} (${v.model})`);
-    console.log(`[PrimoImageSnatcher] http://${host}:${port}  providers: ${on.length ? on.join(', ') : 'none (manual copy/paste mode)'}`);
+    console.log(`[PrimoMEMEs] http://${host}:${port}  providers: ${on.length ? on.join(', ') : 'none (manual copy/paste mode)'}`);
   });
 }

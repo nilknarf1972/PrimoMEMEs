@@ -1,7 +1,7 @@
 {
-  "name": "primo-image-snatcher",
-  "version": "1.1.0",
-  "description": "Primo IT Tech PrimoImageSnatcher — upload any image, extract its 7-layer visual style as style.json, and reuse it for new memes and images",
+  "name": "primo-memes",
+  "version": "2.0.0",
+  "description": "Primo IT Tech PrimoMEMEs — snatch the 7-layer visual style of any image, then make memes with text, drawing, palette colors, rotate/flip, watermark and built-in style presets",
   "private": true,
   "type": "module",
   "author": "Keith Franklin — Primo IT Tech LLC (Jupiter, FL)",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node scripts/gen-build-info.mjs && node server.mjs",
     "build:stamp": "node scripts/gen-build-info.mjs",
-    "test": "node --test test/snatcher.test.mjs"
+    "test": "node --test test/snatcher.test.mjs test/memes.test.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
