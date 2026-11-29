@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PrimoImageSnatcher — steal the visual style of any image</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Primo IT Tech LLC · <span id="build">…</span></p>
+      <h1>Primo<span class="hl">Image</span>Snatcher</h1>
+      <p class="lede">Drop in any image. Get its visual DNA as <code>style.json</code>. Reuse it for every new meme.</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="snatch" role="tab">01 Snatch</button>
+      <button class="tab" data-view="library" role="tab">02 Library</button>
+      <button class="tab" data-view="meme" role="tab">03 Make a meme</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 01 SNATCH -->
+    <section id="view-snatch" class="view">
+      <div class="grid two">
+        <div class="card">
+          <p class="label"><span class="num">01</span> Reference</p>
+          <label id="drop" class="drop" tabindex="0">
+            <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            <img id="preview" alt="" hidden />
+            <span id="dropText">Drop an image, click to choose, or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste</span>
+          </label>
+          <p id="fileInfo" class="muted small"></p>
+
+          <p class="label"><span class="num">02</span> Extract</p>
+          <div class="row">
+            <select id="provider" aria-label="Provider"></select>
+            <button id="analyze" class="primary" disabled>Run forensic prompt</button>
+          </div>
+          <p id="providerNote" class="muted small"></p>
+          <div class="row">
+            <button id="copyPrompt" class="ghost">Copy prompt (use in Gemini app)</button>
+            <button id="checkModels" class="ghost" hidden>Check models</button>
+          </div>
+          <p id="status" class="status" role="status"></p>
+        </div>
+
+        <div class="card">
+          <p class="label"><span class="num">03</span> style.json</p>
+          <textarea id="json" spellcheck="false" placeholder="The extracted JSON appears here. Manual mode: paste the JSON the Gemini app gave you, then press Check."></textarea>
+          <div class="row">
+            <button id="validate" class="ghost">Check</button>
+            <button id="download" class="ghost" disabled>Download style.json</button>
+          </div>
+          <ul id="issues" class="issues"></ul>
+          <div class="row">
+            <input id="styleName" type="text" placeholder="Name this style (e.g. Red editorial infographic)" maxlength="80" />
+            <button id="save" class="primary" disabled>Save to library</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="summary" class="card summary" hidden>
+        <p class="label">Visual DNA</p>
+        <div id="bar" class="bar" aria-label="Palette dominance"></div>
+        <div id="swatches" class="swatches"></div>
+        <div class="grid three">
+          <div><h3>Must preserve</h3><ul id="keep"></ul></div>
+          <div><h3>Never do</h3><ul id="never"></ul></div>
+          <div><h3>Banned hues</h3><div id="banned" class="chips"></div></div>
+        </div>
+        <h3>Style prompt seed</h3>
+        <p id="seed" class="seed"></p>
+      </div>
+    </section>
+
+    <!-- 02 LIBRARY -->
+    <section id="view-library" class="view" hidden>
+      <div class="row between">
+        <p class="label">Saved styles</p>
+        <button id="refresh" class="ghost">Refresh</button>
+      </div>
+      <div id="libraryGrid" class="lib"></div>
+      <p id="libraryEmpty" class="muted" hidden>No saved styles yet. Snatch one first.</p>
+    </section>
+
+    <!-- 03 MEME -->
+    <section id="view-meme" class="view" hidden>
+      <div class="grid two">
+        <div class="card">
+          <p class="label">Style</p>
+          <select id="memeStyle" aria-label="Saved style"></select>
+          <p class="label">New subject</p>
+          <textarea id="subject" class="short" placeholder="What the meme shows (e.g. a cat staring at a spreadsheet at 2am)"></textarea>
+          <div class="grid two tight">
+            <input id="topText" type="text" placeholder="Top caption (optional)" maxlength="140" />
+            <input id="bottomText" type="text" placeholder="Bottom caption (optional)" maxlength="140" />
+          </div>
+          <div class="row">
+            <select id="aspect" aria-label="Aspect ratio">
+              <option value="">Aspect: keep the style's</option>
+              <option value="1:1 square">1:1 square</option>
+              <option value="4:5 portrait">4:5 portrait</option>
+              <option value="9:16 vertical">9:16 vertical</option>
+              <option value="16:9 wide">16:9 wide</option>
+            </select>
+            <select id="mode" aria-label="Prompt length">
+              <option value="short">Short prompt</option>
+              <option value="full">Full (with style.json)</option>
+            </select>
+            <button id="compose" class="primary">Build prompt</button>
+          </div>
+        </div>
+        <div class="card">
+          <p class="label">Copy-ready prompt</p>
+          <textarea id="memeOut" readonly placeholder="Your prompt appears here. Paste it into Gemini, an image generator, or any model."></textarea>
+          <button id="copyMeme" class="ghost" disabled>Copy prompt</button>
+          <p class="muted small">The style locks the look; only the subject and captions change.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Local only · runs on 127.0.0.1 · keys stay in <code>.env</code> on this PC</footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

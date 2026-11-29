@@ -1,0 +1,14 @@
+node_modules/
+artifacts/
+# Keep folder structure; ignore user styles, uploads, and other data files
+data/*
+!data/.gitkeep
+!data/styles/
+data/styles/*
+!data/styles/.gitkeep
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
