@@ -222,6 +222,83 @@ test('Ollama unreachable and Grok missing key are clear errors', async () => {
   await assert.rejects(runExtraction({ provider: 'xai', imageBase64: IMG, mimeType: 'image/jpeg', env: {}, fetchFn: async () => {} }), /XAI_API_KEY/);
   await assert.rejects(runExtraction({ provider: 'ollama', imageBase64: IMG, mimeType: 'image/jpeg', env: { OLLAMA_ENABLED: '0' }, fetchFn: async () => {} }), /disabled/);
 });
+
+test('Gemini retries 503 up to twice then succeeds', async () => {
+  let n = 0;
+  const delays = [];
+  const fetchFn = async () => {
+    n++;
+    if (n < 3) return new Response(JSON.stringify({ error: { message: 'The model is overloaded. Please try again later.' } }), { status: 503 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(SAMPLE) }] } }] }), { status: 200 });
+  };
+  const r = await extractWithGemini({
+    apiKey: 'k',
+    model: 'gemini-3.8-flash',
+    imageBase64: IMG,
+    mimeType: 'image/jpeg',
+    fetchFn,
+    sleepFn: async (ms) => { delays.push(ms); }
+  });
+  assert.deepEqual(r.style, SAMPLE);
+  assert.equal(n, 3);
+  assert.deepEqual(delays, [1000, 2000]);
+});
+
+test('Gemini 503 after two retries says Google is busy', async () => {
+  let n = 0;
+  const delays = [];
+  const fetchFn = async () => {
+    n++;
+    return new Response(JSON.stringify({ error: { message: 'high demand' } }), { status: 503 });
+  };
+  let err;
+  try {
+    await extractWithGemini({ apiKey: 'k', model: 'm', imageBase64: IMG, mimeType: 'image/png', fetchFn, sleepFn: async (ms) => { delays.push(ms); } });
+  } catch (e) { err = e; }
+  assert.match(err?.message || '', /Google is busy, try again in a minute/);
+  assert.equal(err.statusCode, 503);
+  assert.equal(n, 3);
+  assert.deepEqual(delays, [1000, 2000]);
+});
+
+test('Gemini 429 limit 0 is not retried and says this model needs billing', async () => {
+  let n = 0;
+  const fetchFn = async () => {
+    n++;
+    return new Response(
+      JSON.stringify({ error: { code: 429, message: 'You exceeded your current quota, please check your plan and billing details. limit: 0' } }),
+      { status: 429 }
+    );
+  };
+  let err;
+  try {
+    await extractWithGemini({
+      apiKey: 'k',
+      model: 'gemini-4-neon',
+      imageBase64: IMG,
+      mimeType: 'image/jpeg',
+      fetchFn,
+      sleepFn: async () => { throw new Error('should not sleep on 429'); }
+    });
+  } catch (e) { err = e; }
+  assert.match(err?.message || '', /this model needs billing/);
+  assert.equal(err.statusCode, 429);
+  assert.equal(n, 1);
+});
+
+test('xAI credit and spending-limit errors say the account is out of credits', async () => {
+  const fetchFn = async () =>
+    new Response(
+      JSON.stringify({ error: { message: 'Your team is out of credits', type: 'permission_denied', code: 'spending_limit' } }),
+      { status: 403 }
+    );
+  let err;
+  try {
+    await extractWithXai({ apiKey: 'XK', model: 'grok-4.7', imageBase64: IMG, mimeType: 'image/jpeg', fetchFn });
+  } catch (e) { err = e; }
+  assert.match(err?.message || '', /xAI account is out of credits/);
+  assert.equal(err.statusCode, 403);
+});
 test('HTTP server end to end with a mocked provider', async (t) => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pis-srv-'));
   const fetchFn = async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(SAMPLE) }] } }] }), { status: 200 });

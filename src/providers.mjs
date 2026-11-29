@@ -7,6 +7,9 @@ const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 const XAI_CHAT_URL = 'https://api.x.ai/v1/chat/completions';
 const DEFAULT_OLLAMA_HOST = 'http://127.0.0.1:11434';
 
+/** 503 only: 1 initial attempt + 2 retries. 429 (including limit: 0) is never retried. */
+export const GEMINI_503_RETRY = { retries: 2, delaysMs: [1000, 2000] };
+
 export const DEFAULT_MODELS = {
   // Gemini 4 Neon (released 2026-11-18). Override with GEMINI_MODEL if your key lists a different id.
   gemini: 'gemini-4-neon',
@@ -56,13 +59,56 @@ class ProviderError extends Error {
   }
 }
 
-async function readError(res) {
+export function defaultSleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function readErrorBody(res) {
+  let body = null;
   let detail = '';
   try {
-    const body = await res.json();
-    detail = body?.error?.message || body?.error?.type || (typeof body?.error === 'string' ? body.error : '');
+    body = await res.json();
+    detail = body?.error?.message || body?.error?.type || body?.error?.code || (typeof body?.error === 'string' ? body.error : '');
   } catch {}
-  return detail ? `${res.status}: ${detail}` : `HTTP ${res.status}`;
+  return { status: res.status, detail, body };
+}
+
+async function readError(res) {
+  const err = await readErrorBody(res);
+  return err.detail ? `${err.status}: ${err.detail}` : `HTTP ${err.status}`;
+}
+
+function errorBlob(err) {
+  const parts = [err?.detail, err?.body?.error?.message, err?.body?.error?.type, err?.body?.error?.code];
+  try {
+    parts.push(JSON.stringify(err?.body || {}));
+  } catch {}
+  return parts.filter(Boolean).join(' ').toLowerCase();
+}
+
+function isQuotaLimitZero(err) {
+  return /limit\s*:\s*0\b/.test(errorBlob(err)) || /['"]limit['"]\s*:\s*0\b/.test(errorBlob(err));
+}
+
+function isXaiOutOfCredits(err) {
+  const blob = errorBlob(err);
+  if (/out of credits|spending[_\s-]?limit|insufficient[_\s-]?(?:quota|credits?)/.test(blob)) return true;
+  return /permission[_\s-]?denied/.test(blob) && /credit|spending|quota/.test(blob);
+}
+
+function geminiFail(err) {
+  if (err.status === 503) return new ProviderError('Google is busy, try again in a minute', 503);
+  if (err.status === 429 && isQuotaLimitZero(err)) return new ProviderError('this model needs billing', 429);
+  const detail = err.detail ? `${err.status}: ${err.detail}` : `HTTP ${err.status}`;
+  const hint = err.status === 404 ? ' (model id not found: set GEMINI_MODEL to an id from "Check models")' : '';
+  return new ProviderError(`Gemini ${detail}${hint}`, err.status === 429 ? 429 : 502);
+}
+
+function xaiFail(err) {
+  if (isXaiOutOfCredits(err)) return new ProviderError('xAI account is out of credits', err.status === 429 ? 429 : 403);
+  const detail = err.detail ? `${err.status}: ${err.detail}` : `HTTP ${err.status}`;
+  const hint = err.status === 404 ? ' (model id not found: set XAI_MODEL to an id your key can use)' : '';
+  return new ProviderError(`Grok ${detail}${hint}`, err.status === 429 ? 429 : 502);
 }
 
 function checkImage(imageBase64, mimeType) {
@@ -83,27 +129,38 @@ function textFromOpenAIMessage(msg) {
   return '';
 }
 
-export async function extractWithGemini({ apiKey, model, imageBase64, mimeType, fetchFn = fetch }) {
+export async function extractWithGemini({ apiKey, model, imageBase64, mimeType, fetchFn = fetch, sleepFn = defaultSleep }) {
   checkImage(imageBase64, mimeType);
-  const res = await fetchFn(`${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`, {
+  const url = `${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`;
+  const init = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: FORENSIC_PROMPT }, { inline_data: { mime_type: mimeType, data: imageBase64 } }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
     })
-  });
-  if (!res.ok) {
-    const hint = res.status === 404 ? ' (model id not found: set GEMINI_MODEL to an id from "Check models")' : '';
-    throw new ProviderError(`Gemini ${await readError(res)}${hint}`, res.status === 429 ? 429 : 502);
+  };
+  const { retries, delaysMs } = GEMINI_503_RETRY;
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetchFn(url, init);
+    if (res.ok) {
+      const data = await res.json();
+      const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+      if (!text) {
+        const reason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || 'no text returned';
+        throw new ProviderError(`Gemini returned no style (${reason})`);
+      }
+      return { style: extractJson(text), raw: text };
+    }
+    lastErr = await readErrorBody(res);
+    if (res.status === 503 && attempt < retries) {
+      await sleepFn(delaysMs[attempt] ?? delaysMs[delaysMs.length - 1]);
+      continue;
+    }
+    throw geminiFail(lastErr);
   }
-  const data = await res.json();
-  const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
-  if (!text) {
-    const reason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || 'no text returned';
-    throw new ProviderError(`Gemini returned no style (${reason})`);
-  }
-  return { style: extractJson(text), raw: text };
+  throw geminiFail(lastErr);
 }
 
 export async function extractWithAnthropic({ apiKey, model, imageBase64, mimeType, fetchFn = fetch }) {
@@ -171,10 +228,7 @@ export async function extractWithXai({ apiKey, model, imageBase64, mimeType, fet
       ]
     })
   });
-  if (!res.ok) {
-    const hint = res.status === 404 ? ' (model id not found: set XAI_MODEL to an id your key can use)' : '';
-    throw new ProviderError(`Grok ${await readError(res)}${hint}`, res.status === 429 ? 429 : 502);
-  }
+  if (!res.ok) throw xaiFail(await readErrorBody(res));
   const data = await res.json();
   const text = textFromOpenAIMessage(data?.choices?.[0]?.message);
   if (!text) throw new ProviderError('Grok returned no style');
@@ -212,11 +266,11 @@ export async function extractWithOllama({ host, model, imageBase64, mimeType, fe
   return { style: extractJson(text), raw: text };
 }
 
-export async function runExtraction({ provider, imageBase64, mimeType, env = process.env, fetchFn = fetch }) {
+export async function runExtraction({ provider, imageBase64, mimeType, env = process.env, fetchFn = fetch, sleepFn = defaultSleep }) {
   const cfg = providerConfig(env);
   if (provider === 'gemini') {
     if (!cfg.gemini.enabled) throw new ProviderError('GEMINI_API_KEY is not set in .env', 400);
-    return { ...(await extractWithGemini({ apiKey: env.GEMINI_API_KEY.trim(), model: cfg.gemini.model, imageBase64, mimeType, fetchFn })), provider, model: cfg.gemini.model };
+    return { ...(await extractWithGemini({ apiKey: env.GEMINI_API_KEY.trim(), model: cfg.gemini.model, imageBase64, mimeType, fetchFn, sleepFn })), provider, model: cfg.gemini.model };
   }
   if (provider === 'anthropic') {
     if (!cfg.anthropic.enabled) throw new ProviderError('ANTHROPIC_API_KEY is not set in .env', 400);
