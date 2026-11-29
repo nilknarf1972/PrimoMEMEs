@@ -117,3 +117,9 @@ input[type="color"] { width: 44px; height: 32px; padding: 2px; border: 1px solid
 .howto ol, .howto ul { padding-left: 20px; }
 .howto li { margin: 6px 0; }
 kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; background: #fafafb; }
+.soc-preview { display: grid; place-items: center; background: repeating-conic-gradient(#e6e6ea 0% 25%, #f7f7f9 0% 50%) 0 0 / 14px 14px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0 4px; }
+.soc-preview canvas { max-width: 100%; height: auto; box-shadow: 0 1px 6px rgba(0,0,0,0.2); }
+.panel label.small { display: block; margin: 8px 0 3px; color: var(--ink-2); }
+.count { text-align: right; margin: 2px 0; color: var(--ink-2); }
+.count.over { color: var(--accent); font-weight: 700; }
+#socNote.warn { color: var(--accent); font-weight: 600; }

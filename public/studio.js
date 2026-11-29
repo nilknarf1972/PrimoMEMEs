@@ -1,11 +1,13 @@
 // PrimoMEMEs Meme Studio: canvas editor with text layers, freehand drawing, palette colors,
-// lossless 90° rotate/flip, watermark, undo/redo and PNG export. No dependencies.
+// lossless 90° rotate/flip, watermark, undo/redo, PNG export and social-media sized exports. No dependencies.
+import { SOCIAL, FIT_MODES, getTarget, fitRect, composeUrl, fileName } from './social.js';
 // Positions and sizes are stored relative to the canvas, so they survive rotation and export at full size.
 
 const $ = (id) => document.getElementById(id);
 const MAX_SIDE = 2048;
 const HISTORY_LIMIT = 40;
 const WM_KEY = 'primomemes_watermark';
+const SOC_KEY = 'primomemes_social';
 const DEFAULT_TEXT = { font: 'Impact', textColor: '#FFFFFF', strokeColor: '#000000', strokeWidth: 0.12, uppercase: true };
 
 const canvas = $('canvas');
@@ -281,18 +283,19 @@ function drawStroke(st, g) {
   g.restore();
 }
 
-function drawWatermark(g) {
+function drawWatermark(g, W = canvas.width, H = canvas.height) {
   const wm = s.wm;
   if (!wm.on || !wm.text.trim()) return;
-  const px = (wm.size / 100) * short();
-  const margin = short() * 0.025;
+  const side = Math.min(W, H);
+  const px = (wm.size / 100) * side;
+  const margin = side * 0.025;
   g.save();
   g.globalAlpha = wm.opacity;
   g.font = `600 ${px}px "Segoe UI", Arial, sans-serif`;
   g.textBaseline = wm.pos.startsWith('t') ? 'top' : wm.pos === 'c' ? 'middle' : 'bottom';
   g.textAlign = wm.pos.endsWith('l') ? 'left' : wm.pos === 'c' ? 'center' : 'right';
-  const x = wm.pos.endsWith('l') ? margin : wm.pos === 'c' ? canvas.width / 2 : canvas.width - margin;
-  const y = wm.pos.startsWith('t') ? margin : wm.pos === 'c' ? canvas.height / 2 : canvas.height - margin;
+  const x = wm.pos.endsWith('l') ? margin : wm.pos === 'c' ? W / 2 : W - margin;
+  const y = wm.pos.startsWith('t') ? margin : wm.pos === 'c' ? H / 2 : H - margin;
   g.lineJoin = 'round';
   g.lineWidth = Math.max(1, px * 0.18);
   g.strokeStyle = 'rgba(0,0,0,0.55)';
@@ -302,13 +305,13 @@ function drawWatermark(g) {
   g.restore();
 }
 
-function paint(g, forExport) {
+function paint(g, forExport, withWatermark = true) {
   g.clearRect(0, 0, canvas.width, canvas.height);
   if (s.base) g.drawImage(s.base, 0, 0);
   for (const st of s.strokes) drawStroke(st, g);
   if (drawing) drawStroke(drawing, g);
   for (const t of s.texts) drawText(t, g);
-  drawWatermark(g);
+  if (withWatermark) drawWatermark(g);
   const sel = !forExport && selectedText();
   if (sel) {
     const m = measure(sel);
@@ -325,6 +328,264 @@ function paint(g, forExport) {
 }
 function render() {
   paint(ctx, false);
+  scheduleSocialPreview();
+}
+
+// ---------- social media export ----------
+const soc = { platform: 'x', type: 'landscape', fit: 'blur', timer: null };
+
+/** The meme at full size without selection box or watermark (the watermark is re-drawn on the final size). */
+function flatMeme() {
+  const c = document.createElement('canvas');
+  c.width = canvas.width;
+  c.height = canvas.height;
+  const g = c.getContext('2d');
+  paint(g, true, false); // paint() reads canvas.width/height for layout but only draws into g
+  return c;
+}
+
+/** Compose the meme into the platform's size. scale < 1 is used for the small live preview. */
+function composeSocial(target, fit, scale = 1) {
+  const W = Math.max(1, Math.round(target.w * scale));
+  const H = Math.max(1, Math.round(target.h * scale));
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  const g = out.getContext('2d');
+  const src = flatMeme();
+  g.fillStyle = fit === 'color' ? s.color : '#000000';
+  g.fillRect(0, 0, W, H);
+  if (fit === 'blur') {
+    const r = fitRect(src.width, src.height, W, H, 'cover');
+    g.save();
+    g.filter = `blur(${Math.max(4, Math.round(Math.max(W, H) / 45))}px) brightness(0.7) saturate(1.1)`;
+    g.drawImage(src, r.x - W * 0.05, r.y - H * 0.05, r.w + W * 0.1, r.h + H * 0.1);
+    g.restore();
+  }
+  const r = fitRect(src.width, src.height, W, H, fit === 'cover' ? 'cover' : 'contain');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(src, r.x, r.y, r.w, r.h);
+  drawWatermark(g, W, H);
+  return out;
+}
+
+function toBlob(c, type, quality) {
+  return new Promise((resolve) => c.toBlob(resolve, type, quality));
+}
+
+/** Encode under the platform's size limit: PNG if it fits, else JPEG with falling quality. */
+async function encodeForTarget(c, type) {
+  const max = type.maxMB * 1024 * 1024;
+  if (type.format === 'image/png') {
+    const png = await toBlob(c, 'image/png');
+    if (png && png.size <= max) return { blob: png, format: 'image/png', note: 'PNG' };
+  }
+  for (let q = 0.92; q >= 0.45; q -= 0.07) {
+    const jpg = await toBlob(c, 'image/jpeg', q);
+    if (jpg && jpg.size <= max) return { blob: jpg, format: 'image/jpeg', note: `JPG q${Math.round(q * 100)}${type.format === 'image/png' ? ' (PNG was over the limit)' : ''}` };
+  }
+  throw new Error(`Could not get the file under ${type.maxMB} MB.`);
+}
+
+function currentTarget() {
+  return getTarget(soc.platform, soc.type);
+}
+
+function fillSocialTypes() {
+  const { platform } = currentTarget();
+  const sel = $('socType');
+  sel.textContent = '';
+  for (const t of platform.types) {
+    const o = document.createElement('option');
+    o.value = t.id;
+    o.textContent = `${t.label} — ${t.w}×${t.h}`;
+    sel.append(o);
+  }
+  if (!platform.types.some((t) => t.id === soc.type)) soc.type = platform.types[0].id;
+  sel.value = soc.type;
+}
+
+function updateSocialInfo() {
+  const { platform, type } = currentTarget();
+  $('socInfo').textContent = `${type.w}×${type.h} px · ${type.format === 'image/png' ? 'PNG' : 'JPG'} · max ${type.maxMB < 1 ? `${Math.round(type.maxMB * 1000)} KB` : `${type.maxMB} MB`}`;
+  $('socNote').textContent = platform.note;
+  $('socDownload').textContent = `Download for ${platform.name}`;
+  $('socOpen').textContent = `Open ${platform.name} ↗`;
+  updateCaptionCount();
+}
+
+function updateCaptionCount() {
+  const { platform } = currentTarget();
+  const n = [...$('socCaption').value].length;
+  const el = $('socCount');
+  el.textContent = platform.captionMax ? `${n} / ${platform.captionMax}` : `${n} characters`;
+  el.classList.toggle('over', Boolean(platform.captionMax && n > platform.captionMax));
+}
+
+function scheduleSocialPreview() {
+  clearTimeout(soc.timer);
+  soc.timer = setTimeout(drawSocialPreview, 200);
+}
+
+/** In Fill mode, warn when the crop cuts into any caption. */
+function cropWarning(type) {
+  if (soc.fit !== 'cover' || !s.base || !s.texts.length) return '';
+  const r = fitRect(canvas.width, canvas.height, type.w, type.h, 'cover');
+  const vx0 = -r.x / r.scale;
+  const vx1 = (type.w - r.x) / r.scale;
+  const vy0 = -r.y / r.scale;
+  const vy1 = (type.h - r.y) / r.scale;
+  const cut = s.texts.some((t) => {
+    const m = measure(t);
+    const cx = t.x * canvas.width;
+    const cy = t.y * canvas.height;
+    const a = (Math.abs(t.rot) * Math.PI) / 180;
+    const hw = (Math.abs(m.w * Math.cos(a)) + Math.abs(m.h * Math.sin(a))) / 2;
+    const hh = (Math.abs(m.w * Math.sin(a)) + Math.abs(m.h * Math.cos(a))) / 2;
+    return cx - hw < vx0 || cx + hw > vx1 || cy - hh < vy0 || cy + hh > vy1;
+  });
+  return cut ? '⚠ Fill is cutting off part of your text. Switch to a Fit option or move the text toward the middle.' : '';
+}
+
+function drawSocialPreview() {
+  const pv = $('socPreview');
+  if (!pv) return;
+  const { platform, type } = currentTarget();
+  const warn = cropWarning(type);
+  $('socNote').textContent = warn || platform.note;
+  $('socNote').classList.toggle('warn', Boolean(warn));
+  const scale = Math.min(1, 300 / Math.max(type.w, type.h));
+  pv.width = Math.round(type.w * scale);
+  pv.height = Math.round(type.h * scale);
+  const g = pv.getContext('2d');
+  if (!s.base) {
+    g.fillStyle = '#e6e6ea';
+    g.fillRect(0, 0, pv.width, pv.height);
+    return;
+  }
+  g.drawImage(composeSocial(type, soc.fit, scale), 0, 0);
+}
+
+function saveSocial() {
+  try {
+    localStorage.setItem(SOC_KEY, JSON.stringify({ platform: soc.platform, type: soc.type, fit: soc.fit }));
+  } catch {}
+}
+
+async function socialFile() {
+  if (!s.base) throw new Error('Make a meme first (load an image or start a blank canvas).');
+  const { platform, type } = currentTarget();
+  const out = composeSocial(type, soc.fit, 1);
+  const enc = await encodeForTarget(out, type);
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+  const name = fileName(platform.id, { ...type, format: enc.format }, stamp);
+  return { file: new File([enc.blob], name, { type: enc.format }), enc, platform, type };
+}
+
+async function socialDownload() {
+  try {
+    const { file, enc, platform } = await socialFile();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    status(`Saved ${file.name} for ${platform.name} (${(file.size / 1024).toFixed(0)} KB, ${enc.note}).`, 'ok');
+  } catch (err) {
+    status(err.message, 'err');
+  }
+}
+
+async function socialShare() {
+  try {
+    const { file, platform } = await socialFile();
+    const data = { files: [file], text: $('socCaption').value.trim() || undefined };
+    if (!navigator.canShare || !navigator.canShare({ files: [file] })) throw new Error('This browser cannot share files. Use Download, then attach it on the post page.');
+    await navigator.share(data);
+    status(`Shared to ${platform.name} via the share sheet.`, 'ok');
+  } catch (err) {
+    if (err.name !== 'AbortError') status(err.message, 'err');
+  }
+}
+
+async function socialOpen() {
+  const { platform } = currentTarget();
+  const caption = $('socCaption').value;
+  if (caption.trim()) {
+    try {
+      await navigator.clipboard.writeText(caption.trim());
+    } catch {}
+  }
+  window.open(composeUrl(platform.id, caption), '_blank', 'noopener');
+  status(
+    `${platform.name} opened in a new tab${caption.trim() ? ' (caption copied)' : ''}. Attach the downloaded image there${platform.captionParam ? '' : ' and paste the caption'}.`,
+    'ok'
+  );
+}
+
+function initSocial() {
+  try {
+    Object.assign(soc, JSON.parse(localStorage.getItem(SOC_KEY) || '{}'));
+  } catch {}
+  if (!SOCIAL.some((p) => p.id === soc.platform)) soc.platform = 'x';
+  const ps = $('socPlatform');
+  for (const p of SOCIAL) {
+    const o = document.createElement('option');
+    o.value = p.id;
+    o.textContent = p.name;
+    ps.append(o);
+  }
+  ps.value = soc.platform;
+  const fs = $('socFit');
+  for (const f of FIT_MODES) {
+    const o = document.createElement('option');
+    o.value = f.id;
+    o.textContent = f.label;
+    fs.append(o);
+  }
+  if (!FIT_MODES.some((f) => f.id === soc.fit)) soc.fit = 'blur';
+  fs.value = soc.fit;
+  fillSocialTypes();
+  updateSocialInfo();
+  ps.addEventListener('change', () => {
+    soc.platform = ps.value;
+    soc.type = currentTarget().platform.types[0].id; // each platform starts on its recommended post type
+    fillSocialTypes();
+    updateSocialInfo();
+    saveSocial();
+    drawSocialPreview();
+  });
+  $('socType').addEventListener('change', (e) => {
+    soc.type = e.target.value;
+    updateSocialInfo();
+    saveSocial();
+    drawSocialPreview();
+  });
+  fs.addEventListener('change', () => {
+    soc.fit = fs.value;
+    saveSocial();
+    drawSocialPreview();
+  });
+  $('socCaption').addEventListener('input', updateCaptionCount);
+  $('socDownload').addEventListener('click', socialDownload);
+  $('socShare').addEventListener('click', socialShare);
+  $('socOpen').addEventListener('click', socialOpen);
+  $('socCopyCap').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('socCaption').value);
+      status('Caption copied.', 'ok');
+    } catch (err) {
+      status(`Copy failed: ${err.message}`, 'err');
+    }
+  });
+  // File sharing support check (Edge/Chrome on Windows usually yes; hide the button if not).
+  try {
+    const probe = new File([new Blob(['x'], { type: 'image/png' })], 'p.png', { type: 'image/png' });
+    $('socShare').hidden = !(navigator.canShare && navigator.canShare({ files: [probe] }));
+  } catch {
+    $('socShare').hidden = true;
+  }
 }
 
 // ---------- export ----------
@@ -365,6 +626,7 @@ async function copyPng() {
 // ---------- colors & styles ----------
 function setColor(hex) {
   if (!hexOk(hex)) return;
+  scheduleSocialPreview();
   s.color = hex.toUpperCase();
   $('colorPick').value = hex.toLowerCase();
   $('currentColor').textContent = s.color;
@@ -666,6 +928,7 @@ export function initStudio(opts = {}) {
     loadFile(e.dataTransfer.files[0]);
   });
 
+  initSocial();
   setMode('move');
   applyStyle(null);
   syncHistoryButtons();

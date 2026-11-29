@@ -1,6 +1,15 @@
 # ChangeLOG — PrimoMEMEs (`primo-memes`, formerly PrimoImageSnatcher)
 
-Version & build history for **PrimoMEMEs** under the Primo IT Tech LLC **Schema v1.1.0** standard (declared `productVersion: 2.0.0`).
+Version & build history for **PrimoMEMEs** under the Primo IT Tech LLC **Schema v1.1.0** standard (declared `productVersion: 2.1.0`).
+
+## [2.1.0] — 2026-11-29 (`Post to social`)
+**Summary:** New **Post to social** panel in Meme Studio exports the meme at each platform's recommended size, file type and upload limit.
+- **Platforms & post types:** X (16:9, 1:1, 4:5, header 3:1, PNG ≤5 MB), Instagram (4:5, 1:1, 1.91:1, Story/Reel cover 9:16, JPG ≤8 MB), Truth Social (16:9, 1:1; no official specs, timeline crops ~16:9), Facebook (4:5, 1:1, 1.91:1, Story), TikTok (photo 1080×1920 / 1920×1080 JPG), Threads, LinkedIn, Bluesky (≤1 MB), Pinterest (2:3).
+- **Fit modes:** blurred background (nothing cut off), solid background (selected color) or fill-and-crop, with a live preview and a warning when Fill cuts off text. The watermark is redrawn in its corner at the final size.
+- **Encoding:** PNG where text sharpness matters (X), JPEG elsewhere; quality steps down automatically to stay under each platform's limit.
+- **Caption box** with per-platform character counter (X 280, Bluesky 300, Threads 500, Pinterest 500, Instagram/TikTok 2200, LinkedIn 3000).
+- **Download for …**, **Share…** (Windows share sheet when the browser supports file sharing), **Open …** (X and Bluesky pre-fill the caption; others open the site and the caption is copied) and **Copy caption**. PrimoMEMEs does not post on your behalf.
+- Tests: 24/24 (`public/social.js` specs, fit math, compose URLs).
 
 ## [2.0.0] — 2026-11-29 (`Renamed to PrimoMEMEs + Meme Studio`)
 **Summary:** The project is now **PrimoMEMEs** (folder `C:\projects\PrimoMEMEs`, same port `127.0.0.1:4196`). A new **Meme Studio** canvas editor is the first tab; style snatching, the library and the AI prompt builder are kept.

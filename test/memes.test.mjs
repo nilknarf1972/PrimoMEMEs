@@ -50,3 +50,46 @@ test('server serves presets first, protects them, and composes from them', async
   const ver = await (await fetch(`${base}/api/version`)).json();
   assert.ok(ver.build);
 });
+
+import { SOCIAL, FIT_MODES, getTarget, fitRect, composeUrl, fileName } from '../public/social.js';
+
+test('social targets cover the asked-for platforms with sane specs', () => {
+  const ids = SOCIAL.map((p) => p.id);
+  for (const want of ['x', 'instagram', 'truth', 'facebook', 'tiktok']) assert.ok(ids.includes(want), want);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const p of SOCIAL) {
+    assert.match(p.url, /^https:\/\//);
+    assert.ok(p.types.length >= 1, p.id);
+    for (const t of p.types) {
+      assert.ok(t.w >= 500 && t.w <= 2048 && t.h >= 500 && t.h <= 2048, `${p.id}.${t.id}`);
+      assert.ok(['image/png', 'image/jpeg'].includes(t.format));
+      assert.ok(t.maxMB > 0 && t.maxMB <= 20);
+    }
+  }
+  assert.deepEqual([getTarget('x', 'landscape').type.w, getTarget('x', 'landscape').type.h], [1600, 900]);
+  assert.deepEqual([getTarget('instagram', 'portrait').type.w, getTarget('instagram', 'portrait').type.h], [1080, 1350]);
+  assert.deepEqual([getTarget('tiktok').type.w, getTarget('tiktok').type.h], [1080, 1920]);
+  assert.equal(getTarget('x', 'nope').type.id, 'landscape');
+  assert.equal(getTarget('myspace'), null);
+  assert.equal(FIT_MODES.length, 3);
+});
+
+test('fitRect contains or covers and stays centered', () => {
+  const c = fitRect(2000, 1000, 1080, 1080, 'contain');
+  assert.equal(Math.round(c.w), 1080);
+  assert.equal(Math.round(c.h), 540);
+  assert.equal(Math.round(c.y), 270);
+  const v = fitRect(2000, 1000, 1080, 1080, 'cover');
+  assert.equal(Math.round(v.h), 1080);
+  assert.equal(Math.round(v.w), 2160);
+  assert.equal(Math.round(v.x), -540);
+});
+
+test('composeUrl puts the caption only where the platform supports it', () => {
+  assert.equal(composeUrl('x', 'hi there #meme'), 'https://x.com/intent/post?text=hi+there+%23meme');
+  assert.match(composeUrl('bluesky', 'yo'), /^https:\/\/bsky\.app\/intent\/compose\?text=yo$/);
+  assert.equal(composeUrl('instagram', 'ignored'), 'https://www.instagram.com/');
+  assert.equal(composeUrl('x', '   '), 'https://x.com/intent/post');
+  assert.equal(composeUrl('nope', 'x'), null);
+  assert.equal(fileName('x', getTarget('x', 'landscape').type, '20261129-1700'), 'primomemes-x-landscape-1600x900-20261129-1700.png');
+});

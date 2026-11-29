@@ -1,6 +1,6 @@
 # PrimoMEMEs (`primo-memes`)
 
-**Owner:** Primo IT Tech LLC (Jupiter, FL) · **Port:** `127.0.0.1:4196` · **Version:** 2.0.0 · *formerly PrimoImageSnatcher*
+**Owner:** Primo IT Tech LLC (Jupiter, FL) · **Port:** `127.0.0.1:4196` · **Version:** 2.1.0 · *formerly PrimoImageSnatcher*
 
 Make memes on your own PC, and snatch the visual style of any image so new memes match it.
 
@@ -12,6 +12,8 @@ Make memes on your own PC, and snatch the visual style of any image so new memes
 5. **Rotate / flip** the whole picture with ⟲ ⟳ ⇋ ⇅. Text and drawings move with it.
 6. **Watermark:** on by default, `@nilknarf1972`. Change the text, corner, opacity or size; settings are remembered in this browser.
 7. **Download PNG** (full resolution, up to 2048 px) or **Copy image**.
+
+8. **Post to social:** pick X, Instagram, Truth Social, Facebook, TikTok, Threads, LinkedIn, Bluesky or Pinterest and a post type. The preview shows the exact size; choose *Fit · blurred background* (keeps everything) or *Fill* (crops). **Download for …** exports the right size, file type and file-size limit; **Open …** opens the post page and copies your caption; **Share…** uses the Windows share sheet. You attach the file and post it yourself (specs live in `public/social.js`).
 
 Shortcuts: V move · B draw · Ctrl+Z undo · Ctrl+Y redo · Delete removes the selected text · arrow keys nudge it (Shift = bigger steps) · double-click text to replace it.
 

@@ -144,6 +144,31 @@
             <label class="slider">Size <input id="wmSize" type="range" min="1.5" max="8" step="0.25" value="3" /></label>
           </details>
 
+          <details open>
+            <summary>Post to social</summary>
+            <label class="small" for="socPlatform">Platform</label>
+            <select id="socPlatform" aria-label="Social platform"></select>
+            <label class="small" for="socType">Post type &amp; size</label>
+            <select id="socType" aria-label="Post type"></select>
+            <label class="small" for="socFit">If the shape differs</label>
+            <select id="socFit" aria-label="Fit mode"></select>
+            <div class="soc-preview"><canvas id="socPreview" width="300" height="169" aria-label="Preview at the platform's size"></canvas></div>
+            <p id="socInfo" class="mono small"></p>
+            <p id="socNote" class="muted small"></p>
+            <label class="small" for="socCaption">Caption (optional)</label>
+            <textarea id="socCaption" class="short" placeholder="Words to post with the meme"></textarea>
+            <p id="socCount" class="small count"></p>
+            <div class="row">
+              <button id="socDownload" class="primary">Download</button>
+              <button id="socShare" class="ghost" title="Windows share sheet (sends the file to an app)">Share…</button>
+            </div>
+            <div class="row">
+              <button id="socOpen" class="ghost">Open ↗</button>
+              <button id="socCopyCap" class="ghost">Copy caption</button>
+            </div>
+            <p class="muted small">PrimoMEMEs can't post for you. Download (or Share), then attach the file on the platform's post page; <b>Open</b> takes you there and copies the caption.</p>
+          </details>
+
           <details>
             <summary>AI image prompt (optional)</summary>
             <p class="muted small">Need a brand-new picture in this style? Build a prompt for Gemini or any image generator.</p>
@@ -250,7 +275,8 @@
             <li><b>Draw</b> with <b>✎ Draw</b> mode: pick a color and brush size, then draw on the picture. Switch back to <b>✥ Move</b> to move text.</li>
             <li><b>Rotate or flip</b> the whole picture with ⟲ ⟳ ⇋ ⇅. Text and drawings turn with it.</li>
             <li><b>Watermark</b> is on by default (<code>@nilknarf1972</code>). Change the text, corner, size or opacity, or untick it.</li>
-            <li><b>Download PNG</b> or <b>Copy image</b> and post it.</li>
+            <li><b>Download PNG</b> or <b>Copy image</b> for the original size.</li>
+            <li><b>Post to social:</b> pick the platform (X, Instagram, Truth Social, Facebook, TikTok, Threads, LinkedIn, Bluesky, Pinterest) and the post type. The preview shows the exact size. Choose <i>Fit · blurred background</i> to keep the whole meme, or <i>Fill</i> to crop. Click <b>Download for …</b> (right size, file type and file-size limit), then <b>Open …</b> and attach the file. <b>Share…</b> sends it straight to an app through Windows.</li>
           </ol>
         </div>
         <div class="card howto">
