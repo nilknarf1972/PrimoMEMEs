@@ -32,11 +32,27 @@ function el(tag, text, cls) {
 }
 
 // ---------- tabs ----------
-for (const tab of document.querySelectorAll('.tab')) {
+const tabs = Array.from(document.querySelectorAll('.tab[data-view]'));
+for (const [index, tab] of tabs.entries()) {
   tab.addEventListener('click', () => showView(tab.dataset.view));
+  tab.addEventListener('keydown', event => {
+    const count = tabs.length;
+    const next = { ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count,
+      Home: 0, End: count - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    tabs[next].focus();
+    showView(tabs[next].dataset.view);
+  });
 }
+$('studioQuickLoad')?.addEventListener('click', () => $('studioFile').click());
 function showView(name) {
-  for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t.dataset.view === name);
+  for (const tab of tabs) {
+    const selected = tab.dataset.view === name;
+    tab.classList.toggle('active', selected);
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
   for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== `view-${name}`;
   if (name === 'library' || name === 'studio') loadLibrary().catch((e) => setStatus(e.message, 'err'));
 }

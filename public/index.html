@@ -4,30 +4,74 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PrimoMEMEs — snatch any style, make the meme</title>
-  <meta name="theme-color" content="#e8322f" />
+  <meta name="theme-color" content="#142038" />
   <link rel="manifest" href="app.webmanifest" />
   <link rel="icon" href="icon-192.png" />
   <link rel="stylesheet" href="app.css" />
 </head>
 <body>
+<a class="skip-link" href="#workspace">Skip to workspace</a>
   <header class="top">
-    <div>
-      <p class="eyebrow">Primo IT Tech LLC · <span id="build">…</span></p>
-      <h1>Primo<span class="hl">MEMEs</span></h1>
-      <p class="lede">Snatch the look of any image, then make the meme: text, drawing, colors, rotate and your watermark.</p>
+    <div class="masthead">
+      <div class="wordmark">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17V7l8 6 8-6v10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div><span class="brand-name">PrimoMEMEs</span><span class="eyebrow">Primo IT Tech LLC</span></div>
+      </div>
+      <div class="build-pill"><span aria-hidden="true"></span><span id="build">Studio</span></div>
     </div>
-    <nav class="tabs" role="tablist">
-      <button class="tab" data-view="studio" role="tab">01 Meme Studio</button>
-      <button class="tab" data-view="snatch" role="tab">02 Snatch a style</button>
-      <button class="tab" data-view="library" role="tab">03 Library</button>
-      <button class="tab" data-view="media" role="tab">04 Media Prep</button>
-      <button class="tab" data-view="howto" role="tab">? How to</button>
-    </nav>
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="hero-kicker">CREATIVE TOOLKIT <span aria-hidden="true"></span> BY PRIMO</p>
+        <h1>Make it <em>land.</em></h1>
+        <p class="lede">Make memes, capture the look of a reference image, and get your photos and videos ready to share.</p>
+        <div class="hero-meta"><span>Browser-based editor</span><span>Social-ready exports</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 420 202" fill="none" focusable="false">
+          <defs>
+            <linearGradient id="hero-print" x1="105" y1="30" x2="280" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#FA9C85"/><stop offset="1" stop-color="#E24961"/></linearGradient>
+            <linearGradient id="hero-panel" x1="228" y1="24" x2="398" y2="162" gradientUnits="userSpaceOnUse"><stop stop-color="#293850"/><stop offset="1" stop-color="#142238"/></linearGradient>
+            <pattern id="hero-dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#ABBBDA" opacity=".27"/></pattern>
+          </defs>
+          <rect x="19" y="15" width="385" height="174" rx="13" fill="url(#hero-dots)"/>
+          <path d="M25 57h20m-10-10v20M383 165h20m-10-10v20" stroke="#AAB9D7" opacity=".55"/>
+          <g transform="rotate(9 325 88)">
+            <rect x="246" y="19" width="141" height="140" rx="14" fill="url(#hero-panel)" stroke="#7283A5" stroke-opacity=".6"/>
+            <path d="M260 119l33-31 24 18 24-28 32 34v30H260v-23Z" fill="#526788" opacity=".8"/>
+            <circle cx="355" cy="58" r="15" fill="#A5B6F0"/>
+            <path d="M261 34h20m-20 0v16m112-16h-20m20 0v16m-112 94h20m-20 0v-16m112 16h-20m20 0v-16" stroke="#B4C0DE" opacity=".66"/>
+          </g>
+          <g transform="rotate(-9 192 103)">
+            <rect x="87" y="30" width="206" height="150" rx="15" fill="url(#hero-print)" stroke="#FFB99F"/>
+            <path d="M101 71c55 20 110-10 183-24M101 86c56 20 109-7 183-24M101 101c57 20 110-5 183-24M101 116c57 20 111-3 183-24M101 131c59 19 110-3 183-24M101 146c58 16 112 1 183-24" stroke="#151C31" opacity=".16"/>
+            <text x="106" y="62" fill="#201B2D" font-family="monospace" font-size="9" font-weight="bold" letter-spacing="2">PRIMO / FRAME 01</text>
+            <text x="105" y="110" fill="#201B2D" font-family="Segoe UI, sans-serif" font-size="38" font-weight="900" letter-spacing="-2">THE EDIT.</text>
+            <path d="M106 139h62m-62 8h36" stroke="#201B2D" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M261 139v18m-9-9h18" stroke="#201B2D" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <rect x="315" y="145" width="67" height="30" rx="9" fill="#111B2B" stroke="#687A9F"/>
+          <path d="M326 157v-3h4m11 0h4v3m0 7v3h-4m-11 0h-4v-3" stroke="#FDA991" stroke-width="1.3" stroke-linecap="round"/>
+          <text x="351" y="164" fill="#E7EBFA" font-family="monospace" font-size="9">9:16</text>
+        </svg>
+      </div>
+    </div>
   </header>
 
   <main>
+
+    <div class="workspace-bar" id="workspace" tabindex="-1">
+      <p class="workspace-label">Workspace</p>
+      <nav class="tabs" role="tablist" aria-label="PrimoMEMEs tools">
+        <button class="tab active" id="tab-studio" data-view="studio" role="tab" type="button" aria-selected="true" aria-controls="view-studio"><span class="tab-index" aria-hidden="true">01</span> Meme Studio</button>
+        <button class="tab" id="tab-snatch" data-view="snatch" role="tab" type="button" aria-selected="false" aria-controls="view-snatch" tabindex="-1"><span class="tab-index" aria-hidden="true">02</span> Snatch a style</button>
+        <button class="tab" id="tab-library" data-view="library" role="tab" type="button" aria-selected="false" aria-controls="view-library" tabindex="-1"><span class="tab-index" aria-hidden="true">03</span> Library</button>
+        <button class="tab" id="tab-media" data-view="media" role="tab" type="button" aria-selected="false" aria-controls="view-media" tabindex="-1"><span class="tab-index" aria-hidden="true">04</span> Media Prep</button>
+        <button class="tab" id="tab-howto" data-view="howto" role="tab" type="button" aria-selected="false" aria-controls="view-howto" tabindex="-1"><span class="tab-index" aria-hidden="true">?</span> How to</button>
+      </nav>
+    </div>
     <!-- 01 MEME STUDIO -->
-    <section id="view-studio" class="view">
+    <section id="view-studio" class="view" role="tabpanel" aria-labelledby="tab-studio">
+      <div class="work-heading"><div><p class="work-kicker">01 / CREATE</p><h2>Meme Studio</h2><p>Build your edit on the canvas, then download or size it for social.</p></div><button class="primary" id="studioQuickLoad" type="button">Load an image</button></div>
       <div class="studio">
         <div class="stage-col">
           <div class="toolbar" role="toolbar" aria-label="Canvas tools">
@@ -36,13 +80,13 @@
               <button id="modeDraw" class="seg-btn" title="Draw with the brush (B)">✎ Draw</button>
             </div>
             <span class="sep"></span>
-            <button id="rotL" class="icon" title="Rotate left 90°">⟲</button>
-            <button id="rotR" class="icon" title="Rotate right 90°">⟳</button>
-            <button id="flipH" class="icon" title="Flip horizontal">⇋</button>
-            <button id="flipV" class="icon" title="Flip vertical">⇅</button>
+            <button id="rotL" class="icon" aria-label="Rotate left" title="Rotate left 90°">⟲</button>
+            <button id="rotR" class="icon" aria-label="Rotate right" title="Rotate right 90°">⟳</button>
+            <button id="flipH" class="icon" aria-label="Flip horizontally" title="Flip horizontal">⇋</button>
+            <button id="flipV" class="icon" aria-label="Flip vertically" title="Flip vertical">⇅</button>
             <span class="sep"></span>
-            <button id="undo" class="icon" title="Undo (Ctrl+Z)" disabled>↶</button>
-            <button id="redo" class="icon" title="Redo (Ctrl+Y)" disabled>↷</button>
+            <button id="undo" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>↶</button>
+            <button id="redo" class="icon" aria-label="Redo" title="Redo (Ctrl+Y)" disabled>↷</button>
             <span class="grow"></span>
             <button id="exportPng" class="primary">Download PNG</button>
             <button id="copyPng" class="ghost">Copy image</button>
@@ -203,7 +247,8 @@
     </section>
 
     <!-- 02 SNATCH -->
-    <section id="view-snatch" class="view" hidden>
+    <section id="view-snatch" class="view" role="tabpanel" aria-labelledby="tab-snatch" hidden>
+      <div class="work-heading"><div><p class="work-kicker">02 / EXTRACT</p><h2>Snatch a style</h2><p>Capture the palette, typography, and visual rules from a reference.</p></div></div>
       <div class="grid two">
         <div class="card">
           <p class="label"><span class="num">01</span> Reference</p>
@@ -257,7 +302,8 @@
     </section>
 
     <!-- 03 LIBRARY -->
-    <section id="view-library" class="view" hidden>
+    <section id="view-library" class="view" role="tabpanel" aria-labelledby="tab-library" hidden>
+      <div class="work-heading"><div><p class="work-kicker">03 / ORGANIZE</p><h2>Style library</h2><p>Browse built-in presets and reuse looks you've saved.</p></div></div>
       <div class="row between">
         <p class="label">Styles · built-in presets first, then the ones you snatched</p>
         <button id="refresh" class="ghost">Refresh</button>
@@ -268,20 +314,25 @@
 
     <!-- HOW TO -->
 
-    <section id="view-media" class="view" hidden>
+    <section id="view-media" class="view" role="tabpanel" aria-labelledby="tab-media" hidden>
+      <div class="work-heading"><div><p class="work-kicker">04 / EXPORT</p><h2>Media Prep</h2><p>Frame photos and videos for social without changing the originals.</p></div></div>
+      <ol class="media-steps" aria-label="Media Prep workflow">
+        <li><span aria-hidden="true">01</span> Choose a folder</li><li><span aria-hidden="true">02</span> Select an original</li>
+        <li><span aria-hidden="true">03</span> Preview and download</li>
+      </ol>
       <div class="card">
-        <h2>Media Prep</h2>
-        <p>Choose a local folder to list its images and videos. This tab never uploads or changes your originals.</p>
+        <h3 class="media-card-heading">Source folder</h3> <p>Choose a local folder to list its images and videos. This tab never uploads or changes your originals.</p>
         <div class="row">
           <button id="mediaPick" class="primary" type="button">Choose folder</button>
           <input id="mediaFolder" type="file" webkitdirectory multiple hidden />
           <label for="mediaSearch">Filter by name</label>
-          <input id="mediaSearch" type="text" placeholder="Search paths" />
+          <input id="mediaSearch" type="text" placeholder="Search filenames and folders" />
         </div>
         <p id="mediaInventory" class="muted" role="status">No folder selected.</p>
         <div id="mediaListing" hidden>
           <label for="mediaFiles">Original files</label>
-          <select id="mediaFiles" size="6" aria-describedby="mediaInventory"></select>
+          <p class="small muted" id="mediaChooseHint">Select a file below to open the preview and export controls.</p>
+          <select id="mediaFiles" size="6" aria-describedby="mediaInventory mediaChooseHint"></select>
           <button id="mediaMore" type="button" hidden>Show 250 more</button>
         </div>
       </div>
@@ -308,7 +359,8 @@
       </div>
     </section>
 
-    <section id="view-howto" class="view" hidden>
+    <section id="view-howto" class="view" role="tabpanel" aria-labelledby="tab-howto" hidden>
+      <div class="work-heading"><div><p class="work-kicker">05 / LEARN</p><h2>Studio guide</h2><p>Make your first meme, capture a style, or learn the shortcuts.</p></div></div>
       <div class="grid two">
         <div class="card howto">
           <h2>Make a meme in 60 seconds</h2>

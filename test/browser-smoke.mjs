@@ -84,6 +84,44 @@ try {
   await send('Page.navigate', { url });
   await until(() => js('document.readyState === "complete" && !!document.getElementById("mediaFolder")'), 'page loads');
   assert.ok(await js('!document.querySelector("#view-studio").hidden'));
+  const capture = process.env.PRIMO_CAPTURE_DIR;
+  if (capture) await fs.mkdir(capture, { recursive: true });
+  const setWidth = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  const snapshot = async name => {
+    if (!capture) return;
+    await sleep(265);
+    const { data } = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
+    await fs.writeFile(path.join(capture, name), Buffer.from(data, 'base64'));
+  };
+  await setWidth(1440, 1040);
+  assert.ok(await js('document.querySelector("#tab-studio").getAttribute("aria-selected")==="true"'));
+  await snapshot('PrimoMEMEs-desktop.png');
+  await js('document.querySelector("#tab-studio").focus()');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight' });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight' });
+  assert.equal(await js('document.activeElement.id'), 'tab-snatch');
+  assert.ok(await js('!document.querySelector("#view-snatch").hidden && document.querySelector("#tab-snatch").getAttribute("aria-selected")==="true"'));
+  for (const width of [320, 390, 768]) {
+    await setWidth(width, 844);
+    for (const name of ['studio', 'snatch', 'library', 'media', 'howto']) {
+      await click('tab-' + name);
+      await sleep(35);
+      const layout = await js('({width:innerWidth, scroll:document.documentElement.scrollWidth, visible:[...document.querySelectorAll(".view:not([hidden])")].map(el=>el.id)})');
+      assert.ok(layout.scroll <= layout.width + 1, name + ' overflows at ' + width + 'px: ' + JSON.stringify(layout));
+      assert.deepEqual(layout.visible, ['view-' + name]);
+    }
+  }
+  await setWidth(390, 844);
+  await click('tab-media');
+  await js('scrollTo(0,0)');
+  await js('document.activeElement.blur()');
+  await snapshot('PrimoMEMEs-mobile.png');
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  assert.equal(await js('getComputedStyle(document.querySelector("#view-media")).animationName'), 'none');
+  await send('Emulation.setEmulatedMedia', { features: [] });
+  await setWidth(1440, 1040);
+  console.log('Workspace layout and keyboard navigation passed at 320, 390, 768 and 1440px.');
+
   await js('document.querySelector("[data-view=media]").click()');
   const { root: { nodeId } } = await send('DOM.getDocument');
   const input = await send('DOM.querySelector', { nodeId, selector: '#mediaFolder' });
@@ -131,6 +169,9 @@ try {
   await choose('photo.png');
   await click('mediaPrepare');
   const photoCopy = await exported('photo');
+  await js('scrollTo(0, Math.max(0, document.getElementById("view-media").offsetTop - 24))');
+  await snapshot('PrimoMEMEs-media-workflow.png');
+
   assert.match(path.basename(photoCopy), /^photo-prepared-x-landscape-1600x900\.png$/);
   const resized = await fs.readFile(photoCopy);
   assert.equal(resized.readUInt32BE(16), 1600);
