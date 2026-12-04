@@ -328,9 +328,9 @@
           <h2>Snatch a style from any image</h2>
           <ol>
             <li>Open <b>Snatch a style</b> and drop, choose or paste an image.</li>
-            <li>Pick a provider (Gemini is set up) and click <b>Run forensic prompt</b>. You get a 7-layer <code>style.json</code>: colors, lighting, layout, materials, type and rules.</li>
-            <li>No key or the model is busy? Click <b>Copy prompt</b>, paste it into the Gemini app with your image, then paste the reply into the box and click <b>Check</b>.</li>
-            <li>Name it and <b>Save to library</b>. It now shows up in Meme Studio's style list.</li>
+            <li>Pick a provider (if one is set up) and click <b>Run forensic prompt</b>. You get a 7-layer <code>style.json</code>: colors, lighting, layout, materials, type and rules.</li>
+            <li>No provider (the public demo has none), or the model is busy? Click <b>Copy prompt</b>, paste it into any AI app that reads images (Gemini, ChatGPT, Grok) with your image, then paste the reply into the box and click <b>Check</b>.</li>
+            <li>Name it and <b>Save to library</b>. It now shows up in Meme Studio's style list. (In the public demo, use <b>Download style.json</b> instead.)</li>
             <li><b>Use snatched image</b> in Meme Studio puts the same picture on the canvas.</li>
           </ol>
           <h2>Shortcuts</h2>
@@ -340,13 +340,13 @@
             <li><kbd>Delete</kbd> removes the selected text · double-click text to replace it</li>
             <li>Arrow keys nudge the selected text (hold <kbd>Shift</kbd> for bigger steps)</li>
           </ul>
-          <p class="muted small">Everything runs on this PC (127.0.0.1:4196). Images only leave it when you run a style extraction with an online provider.</p>
+          <p class="muted small">Meme editing, Media Prep and social sizing run in your browser, so your pictures are not uploaded. An image only leaves your device when you run a style extraction with an online provider.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="foot">PrimoMEMEs · local only · runs on 127.0.0.1 · keys stay in <code>.env</code> on this PC</footer>
+  <footer class="foot">PrimoMEMEs · editing happens in your browser · API keys stay on the server, never in the page</footer>
   <script type="module" src="app.js"></script>
   <script type="module" src="media.js"></script>
 </body>

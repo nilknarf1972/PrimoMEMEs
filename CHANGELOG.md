@@ -6,6 +6,7 @@ Version & build history for **PrimoMEMEs** under the Primo IT Tech LLC **Schema 
 ## [2.2.1] - 2026-12-04 (Public demo at primoittech.com/primomemes/)
 - Front end now uses relative URLs (pages, API calls, service worker, manifest), so the app runs at `/` and under a path prefix. Local use is unchanged.
 - Shows a "Public demo — manual mode" note when the gateway reports `publicDemo`.
+- Help and footer text no longer say the app is local-only (127.0.0.1), so they read correctly on the public demo.
 - Published to https://github.com/nilknarf1972/PrimoMEMEs. The gateway serves a public demo that allows only the free endpoints and built-in presets (see README).
 - Test: `media.test.mjs` resolves manifest icons relative to the manifest and checks that no root-absolute asset paths remain. `npm test` 28/28.
 
