@@ -1,7 +1,13 @@
 # ChangeLOG — PrimoMEMEs (`primo-memes`, formerly PrimoImageSnatcher)
 
-Version & build history for **PrimoMEMEs** under the Primo IT Tech LLC **Schema v1.1.0** standard (declared `productVersion: 2.2.0`).
+Version & build history for **PrimoMEMEs** under the Primo IT Tech LLC **Schema v1.1.0** standard (declared `productVersion: 2.2.1`).
 
+
+## [2.2.1] - 2026-12-04 (Public demo at primoittech.com/primomemes/)
+- Front end now uses relative URLs (pages, API calls, service worker, manifest), so the app runs at `/` and under a path prefix. Local use is unchanged.
+- Shows a "Public demo — manual mode" note when the gateway reports `publicDemo`.
+- Published to https://github.com/nilknarf1972/PrimoMEMEs. The gateway serves a public demo that allows only the free endpoints and built-in presets (see README).
+- Test: `media.test.mjs` resolves manifest icons relative to the manifest and checks that no root-absolute asset paths remain. `npm test` 28/28.
 
 ## [2.2.0] - 2026-12-04 (Media Prep and app installation)
 - Added a local folder inventory and single-file image/video prep with platform framing presets, side-by-side preview, progress, cancellation and separate-copy downloads. The existing Meme Studio and style workflows remain.

@@ -45,7 +45,7 @@ test('app serves Media Prep and an installable shell manifest with two real PNG 
   const manifest = await (await fetch(base + '/app.webmanifest')).json();
   assert.equal(manifest.display, 'standalone');
   for (const [i, n] of [192, 512].entries()) {
-    const res = await fetch(base + manifest.icons[i].src);
+    const res = await fetch(new URL(manifest.icons[i].src, base + '/app.webmanifest')); // icons are manifest-relative
     const data = Buffer.from(await res.arrayBuffer());
     assert.equal(res.headers.get('content-type'), 'image/png');
     assert.equal(data.readUInt32BE(16), n);
@@ -53,4 +53,7 @@ test('app serves Media Prep and an installable shell manifest with two real PNG 
   }
   assert.equal((await fetch(base + '/media.js')).status, 200);
   assert.equal((await fetch(base + '/sw.js')).status, 200);
+  // No root-absolute asset or API paths, so the app also works under a prefix like /primomemes/.
+  assert.doesNotMatch(html, /(?:href|src)="\//);
+  assert.doesNotMatch(await (await fetch(base + '/app.js')).text(), /register\('\//);
 });

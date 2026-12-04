@@ -1,7 +1,9 @@
 
 const CACHE = 'primomemes-shell-v1';
-const paths = ['/', '/app.css', '/app.js', '/studio.js', '/social.js', '/media.js',
-  '/app.webmanifest', '/icon-192.png', '/icon-512.png'];
+// Scope-relative so the cache works at / and under a path prefix like /primomemes/.
+const base = new URL(self.registration.scope).pathname;
+const paths = ['', 'app.css', 'app.js', 'studio.js', 'social.js', 'media.js',
+  'app.webmanifest', 'icon-192.png', 'icon-512.png'].map(p => base + p);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(paths)));
 });

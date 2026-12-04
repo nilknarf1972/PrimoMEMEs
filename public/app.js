@@ -7,7 +7,8 @@ const THUMB_SIDE = 320;
 const state = { image: null, style: null, source: {}, config: null, styles: [] };
 
 async function api(path, opts = {}) {
-  const res = await fetch(path, {
+  // Relative URL so the app also works under a path prefix (e.g. primoittech.com/primomemes/).
+  const res = await fetch(path.replace(/^\//, ''), {
     ...opts,
     headers: opts.body ? { 'Content-Type': 'application/json' } : undefined,
     body: opts.body ? JSON.stringify(opts.body) : undefined
@@ -117,10 +118,12 @@ async function loadConfig() {
   const anyEnabled = sel.options.length > 0;
   const cloudOn = ['gemini', 'anthropic', 'xai'].some((k) => cfg.providers[k]?.enabled);
   if (!anyEnabled) {
-    const o = el('option', 'No API key set — manual mode');
+    const o = el('option', cfg.publicDemo ? 'Public demo — manual mode' : 'No API key set — manual mode');
     o.value = '';
     sel.append(o);
-    $('providerNote').textContent =
+    $('providerNote').textContent = cfg.publicDemo
+      ? 'Public demo: AI snatching and saving styles are off. Copy prompt, run it in any vision AI app with your image, paste the JSON on the right, then Download style.json to keep the style.'
+      : 
       'Add GEMINI_API_KEY, ANTHROPIC_API_KEY, or XAI_API_KEY to .env and restart, or use Ollama locally. Until then: Copy prompt, run it in a vision app with your image, and paste the JSON on the right.';
   } else if (!cloudOn) {
     $('providerNote').textContent =
@@ -377,4 +380,4 @@ initStudio({ getSnatchedDataUrl: () => (state.image ? `data:${state.image.mimeTy
 showView('studio');
 loadConfig().catch((e) => setStatus(`Could not reach the server: ${e.message}`, 'err'));
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
