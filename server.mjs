@@ -19,7 +19,12 @@ const STATIC = {
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/app.css': ['app.css', 'text/css; charset=utf-8'],
   '/studio.js': ['studio.js', 'text/javascript; charset=utf-8'],
-  '/social.js': ['social.js', 'text/javascript; charset=utf-8']
+  '/social.js': ['social.js', 'text/javascript; charset=utf-8'],
+  '/media.js': ['media.js', 'text/javascript; charset=utf-8'],
+  '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
+  '/app.webmanifest': ['app.webmanifest', 'application/manifest+json; charset=utf-8'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-512.png': ['icon-512.png', 'image/png']
 };
 
 export function loadBuildInfo() {
@@ -33,7 +38,7 @@ export function loadBuildInfo() {
   try {
     if (fs.existsSync(stampPath)) return JSON.parse(fs.readFileSync(stampPath, 'utf8'));
   } catch {}
-  return { schemaVersion: '1.1.0', org: 'Primo IT Tech LLC', app: 'primo-memes', productVersion: '2.0.0', headerStamp: '1.0.0+local' };
+  return { schemaVersion: '1.1.0', org: 'Primo IT Tech LLC', app: 'primo-memes', productVersion: '2.2.0', headerStamp: '1.0.0+local' };
 }
 
 function isCrossSiteWrite(req) {
@@ -107,7 +112,7 @@ export function createServer({ env = process.env, fetchFn = fetch, dataDir = pat
         res.writeHead(200, {
           ...baseHeaders,
           'Content-Type': type,
-          'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'"
+          'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self'; connect-src 'self'"
         });
         fs.createReadStream(path.join(__dirname, 'public', file)).pipe(res);
         return;

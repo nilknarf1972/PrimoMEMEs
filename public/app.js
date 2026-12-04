@@ -376,3 +376,5 @@ $('copyMeme').addEventListener('click', async () => {
 initStudio({ getSnatchedDataUrl: () => (state.image ? `data:${state.image.mimeType};base64,${state.image.base64}` : null) });
 showView('studio');
 loadConfig().catch((e) => setStatus(`Could not reach the server: ${e.message}`, 'err'));
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

@@ -1,6 +1,12 @@
 # ChangeLOG — PrimoMEMEs (`primo-memes`, formerly PrimoImageSnatcher)
 
-Version & build history for **PrimoMEMEs** under the Primo IT Tech LLC **Schema v1.1.0** standard (declared `productVersion: 2.1.0`).
+Version & build history for **PrimoMEMEs** under the Primo IT Tech LLC **Schema v1.1.0** standard (declared `productVersion: 2.2.0`).
+
+
+## [2.2.0] - 2026-12-04 (Media Prep and app installation)
+- Added a local folder inventory and single-file image/video prep with platform framing presets, side-by-side preview, progress, cancellation and separate-copy downloads. The existing Meme Studio and style workflows remain.
+- Added an installable app manifest and offline app-shell cache, with no API responses or media cached.
+- Documented private remote hosting and the pending GitHub setup; neither was configured.
 
 ## [2.1.0] — 2026-11-29 (`Post to social`)
 **Summary:** New **Post to social** panel in Meme Studio exports the meme at each platform's recommended size, file type and upload limit.

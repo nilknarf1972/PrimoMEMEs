@@ -145,3 +145,14 @@ export function fileName(platformId, type, stamp) {
   const ext = type.format === 'image/png' ? 'png' : 'jpg';
   return `primomemes-${platformId}-${type.id}-${type.w}x${type.h}-${stamp}.${ext}`;
 }
+
+/** Working frame sizes, not a promise of platform upload eligibility. */
+export const VIDEO_TARGETS = [
+  { id: 'instagram', name: 'Instagram', types: [{ id: 'reel', label: 'Reel 9:16', w: 1080, h: 1920 }] },
+  { id: 'facebook', name: 'Facebook', types: [{ id: 'reel', label: 'Reel 9:16', w: 1080, h: 1920 }] },
+  { id: 'tiktok', name: 'TikTok', types: [{ id: 'vertical', label: 'Vertical 9:16', w: 1080, h: 1920 }] },
+  { id: 'x', name: 'X (Twitter)', types: [{ id: 'landscape', label: 'Landscape 16:9', w: 1280, h: 720 }, { id: 'square', label: 'Square 1:1', w: 720, h: 720 }] },
+  { id: 'youtube', name: 'YouTube', types: [{ id: 'short', label: 'Short 9:16', w: 1080, h: 1920 }, { id: 'standard', label: 'Standard 16:9', w: 1920, h: 1080 }] },
+  { id: 'rumble', name: 'Rumble', types: [{ id: 'standard', label: 'Standard 16:9', w: 1920, h: 1080 }] },
+  { id: 'custom', name: 'General purpose', types: [{ id: 'square', label: 'Square 1:1', w: 1080, h: 1080 }, { id: 'landscape', label: 'Landscape 16:9', w: 1280, h: 720 }] }
+];

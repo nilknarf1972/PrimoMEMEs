@@ -1,6 +1,6 @@
 # PrimoMEMEs (`primo-memes`)
 
-**Owner:** Primo IT Tech LLC (Jupiter, FL) · **Port:** `127.0.0.1:4196` · **Version:** 2.1.0 · *formerly PrimoImageSnatcher*
+**Owner:** Primo IT Tech LLC (Jupiter, FL) · **Port:** `127.0.0.1:4196` · **Version:** 2.2.0 · *formerly PrimoImageSnatcher*
 
 Make memes on your own PC, and snatch the visual style of any image so new memes match it.
 
@@ -36,6 +36,27 @@ copy .env.example .env   # paste GEMINI_API_KEY / ANTHROPIC_API_KEY / XAI_API_KE
 npm start                # or double-click Start-PrimoMEMEs.bat → http://127.0.0.1:4196
 npm test
 ```
+
+
+## Media Prep (local folders)
+1. Open **04 Media Prep** and choose a folder. The app lists recognized images and videos (including subfolders), sizes and file counts. Nothing is converted during this scan.
+2. Select an original in the list. Pick a platform, post type and framing: **Fit** keeps the entire frame; **Fill** crops the edges.
+3. Choose **Prepare preview**. Compare **Original (read-only)** and **Prepared copy**, then choose **Download prepared copy**. The browser downloads a separately named file. Repeat for additional items.
+4. Use current Edge or Chrome on Windows. JPEG/PNG image exports use the preset size limit. Some source formats can be listed but not decoded; animated images export as stills. Video export is single-file, in real time, and limited to 3-minute clips. Stay on the visible app tab. It exports MP4 where supported and otherwise WebM. Presets set frame dimensions, not platform eligibility; check the platform's upload rules, especially if the result is WebM. No media in this tab goes to the server or an AI provider.
+
+## Install as an app
+Open http://127.0.0.1:4196 in Edge or Chrome. Use the install icon in the address bar or the browser menu's **Install this site as an app** option. The app shell is cached after the first successful visit. Media Prep can reopen offline; you'll need to reselect your folder. Style-library data and AI extraction require the server and, for online AI providers, a connection. Existing saved styles are not copied into the offline cache.
+
+## Private remote setup (not deployed)
+- For personal access from trusted devices, keep the Node server on 127.0.0.1:4196 and use [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve), not Funnel. The Windows host must stay on, the app must be running, and both devices must join the authorized Tailscale network. Configure the network policy so only approved users/devices can reach this service. Use the assigned HTTPS origin and test that an unapproved device is denied before relying on remote access.
+- For a version that works while the PC is asleep, use a Node-capable, always-on host, Node 20 or later, a private persistent volume for the style library, and access control at the HTTPS reverse proxy before exposing any route. Prefer a dedicated subdomain (the current app uses root-relative URLs). Keep provider keys server-side in protected environment variables, and never copy the local .env to a public web directory. Do not publish this app as-is: it has no public multi-user authentication or quota protections. Static file hosting alone does not run its API.
+- Browser-picked files stay on the device that selected them, not on the Windows host. The separate **Snatch a style** feature can send a chosen image to the configured provider when you explicitly run it.
+
+## GitHub
+The checkout has no remote. After Keith approves the exact private GitHub repository and push, authenticate using Git Credential Manager or GitHub CLI, confirm the target repository is private and intended for PrimoMEMEs, add its URL as the remote, and push the feature branch without force. If the remote already has history, inspect it before pushing or merging. Never commit .env, saved media, user styles, or generated artifacts.
+
+## Browser verification
+Run **npm test** for the Node regression suite. For the Windows Edge smoke test, with FFmpeg and FFprobe on PATH, run **node test/browser-smoke.mjs**. It tests in a separate temporary browser profile with synthetic fixtures, not your files.
 
 ## Privacy & security
 - API keys live only in the git-ignored `.env`. They are sent in request headers, never in URLs, responses or logs.

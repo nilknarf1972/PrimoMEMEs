@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PrimoMEMEs — snatch any style, make the meme</title>
+  <meta name="theme-color" content="#e8322f" />
+  <link rel="manifest" href="/app.webmanifest" />
+  <link rel="icon" href="/icon-192.png" />
   <link rel="stylesheet" href="/app.css" />
 </head>
 <body>
@@ -17,6 +20,7 @@
       <button class="tab" data-view="studio" role="tab">01 Meme Studio</button>
       <button class="tab" data-view="snatch" role="tab">02 Snatch a style</button>
       <button class="tab" data-view="library" role="tab">03 Library</button>
+      <button class="tab" data-view="media" role="tab">04 Media Prep</button>
       <button class="tab" data-view="howto" role="tab">? How to</button>
     </nav>
   </header>
@@ -263,6 +267,47 @@
     </section>
 
     <!-- HOW TO -->
+
+    <section id="view-media" class="view" hidden>
+      <div class="card">
+        <h2>Media Prep</h2>
+        <p>Choose a local folder to list its images and videos. This tab never uploads or changes your originals.</p>
+        <div class="row">
+          <button id="mediaPick" class="primary" type="button">Choose folder</button>
+          <input id="mediaFolder" type="file" webkitdirectory multiple hidden />
+          <label for="mediaSearch">Filter by name</label>
+          <input id="mediaSearch" type="text" placeholder="Search paths" />
+        </div>
+        <p id="mediaInventory" class="muted" role="status">No folder selected.</p>
+        <div id="mediaListing" hidden>
+          <label for="mediaFiles">Original files</label>
+          <select id="mediaFiles" size="6" aria-describedby="mediaInventory"></select>
+          <button id="mediaMore" type="button" hidden>Show 250 more</button>
+        </div>
+      </div>
+      <div id="mediaWork" class="card" hidden>
+        <div class="row">
+          <label>Platform <select id="mediaPlatform"></select></label>
+          <label>Post type <select id="mediaType"></select></label>
+          <label>Framing <select id="mediaFit">
+            <option value="contain">Fit: keep whole frame</option><option value="cover">Fill: crop edges</option>
+          </select></label>
+        </div>
+        <p id="mediaTarget" class="muted small"></p>
+        <div class="media-compare">
+          <div><h3>Original (read-only)</h3><p id="mediaOriginalInfo" class="small"></p><div id="mediaOriginal"></div></div>
+          <div><h3>Prepared copy</h3><p id="mediaCopyInfo" class="small">Not prepared yet.</p><div id="mediaCopy"></div></div>
+        </div>
+        <div class="row">
+          <button id="mediaPrepare" class="primary" type="button" disabled>Prepare preview</button>
+          <button id="mediaCancel" type="button" hidden>Cancel</button>
+          <button id="mediaDownload" type="button" disabled>Download prepared copy</button>
+          <progress id="mediaProgress" max="100" hidden aria-label="Preparing copy"></progress>
+        </div>
+        <p id="mediaStatus" class="status" role="status"></p>
+      </div>
+    </section>
+
     <section id="view-howto" class="view" hidden>
       <div class="grid two">
         <div class="card howto">
@@ -303,5 +348,6 @@
 
   <footer class="foot">PrimoMEMEs · local only · runs on 127.0.0.1 · keys stay in <code>.env</code> on this PC</footer>
   <script type="module" src="/app.js"></script>
+  <script type="module" src="/media.js"></script>
 </body>
 </html>

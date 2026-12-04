@@ -1,6 +1,6 @@
 {
   "name": "primo-memes",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Primo IT Tech PrimoMEMEs — snatch the 7-layer visual style of any image, then make memes with text, drawing, palette colors, rotate/flip, watermark and built-in style presets",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node scripts/gen-build-info.mjs && node server.mjs",
     "build:stamp": "node scripts/gen-build-info.mjs",
-    "test": "node --test test/snatcher.test.mjs test/memes.test.mjs"
+    "test": "node --test test/snatcher.test.mjs test/memes.test.mjs test/media.test.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
