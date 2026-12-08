@@ -1,8 +1,12 @@
 # PrimoMEMEs (`primo-memes`)
 
-**Owner:** Primo IT Tech LLC (Jupiter, FL) · **Port:** `127.0.0.1:4196` · **Version:** 2.2.0 · *formerly PrimoImageSnatcher*
+**Owner:** Primo IT Tech LLC (Jupiter, FL) · **Live Public Demo:** [primoittech.com/primomemes/](https://primoittech.com/primomemes/) · **Version:** `2.2.1` · **Zero Dependencies (Node 20+)**
 
-Make memes on your own PC, and snatch the visual style of any image so new memes match it.
+Create memes locally in your browser, **snatch the 7-layer visual style of any reference image using Grok / xAI Vision API (`XAI_API_KEY`)** (plus Gemini, Claude, or local Ollama), and export platform-sized images & videos for X, Instagram, TikTok, Threads, Bluesky, Facebook, LinkedIn, Truth Social, and Pinterest.
+
+![PrimoMEMEs Desktop Workspace](docs/screenshot-desktop.png)
+
+> **Highlights:** Zero npm dependencies · Installable offline PWA · Multi-provider Vision AI (`xAI / Grok`, `Gemini`, `Claude`, `Ollama`) · Local read-only Media Prep · Distinct Fit/Fill exports · **29/29 automated tests passing** (`npm test`) · All rights reserved (source-available showcase by Primo IT Tech LLC).
 
 ## Meme Studio (first tab)
 1. **Picture:** **Load image**, paste (Ctrl+V), drag a file onto the canvas, **Use snatched image**, or **Blank canvas** (square / portrait / story / wide).

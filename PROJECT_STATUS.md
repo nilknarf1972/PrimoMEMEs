@@ -13,3 +13,16 @@ Updated: 2026-12-04. Product: 2.2.0. Owner: Primo IT Tech LLC.
 - Local-only design lane: feature/premium-workspace, based on public-demo checkpoint 1392a9a. No changes to the public demo or remote branches.
 - Midnight-and-coral masthead, clearer workspace navigation, softer canvas backing and controls, keyboard tab behavior, reduced-motion support, and a visible next step after a Media Prep folder scan.
 - No dependencies or external assets added; media, editor, style, and provider code otherwise unchanged.
+
+
+## Dec. 4 reconciliation (supersedes earlier local-only status)
+
+- Active checkout: feature/premium-workspace at 142e819. origin/master is also 142e819; local master remains 219b83a, three commits behind. No branch was moved during reconciliation.
+- Public demo responded successfully at https://primoittech.com/primomemes/ with premium UI markers. AI Snatch remains disabled on the public demo.
+- Tester verified the six X, Instagram, and TikTok Fit/Fill downloads and reported matching dimensions/formats. Fit and Fill share a basename within a minute; a distinct follow-up is on the AGY board. The tester could not select a folder, so Media Prep preview and video export were not verified in the tester’s session.
+
+## Dec. 8 update (Antigravity)
+
+- Fixed the same-minute Fit/Fill filename collision across both Social Export (`public/social.js`, `public/studio.js`) and Media Prep (`public/media.js`) with regression tests (`29/29` tests passing).
+- Polished `README.md` with live demo link, xAI/Grok Vision callout, and desktop workspace screenshot (`docs/screenshot-desktop.png`).
+- Synced `master` with `feature/premium-workspace`, updated GitHub default branch to `master`, and configured repo homepage (`https://primoittech.com/primomemes/`) + topics.
