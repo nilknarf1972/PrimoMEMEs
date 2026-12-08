@@ -1,5 +1,5 @@
 
-import { SOCIAL, VIDEO_TARGETS, fitRect } from './social.js';
+import { SOCIAL, VIDEO_TARGETS, fitRect, fitModeTag } from './social.js';
 
 const imageExt = /\.(jpe?g|png|gif|webp|avif|bmp|heic|heif|tiff?)$/i;
 const videoExt = /\.(mp4|m4v|mov|webm|ogv|avi|mkv|mpeg|mpg|3gp)$/i;
@@ -19,12 +19,13 @@ export function scanLocalFiles(files) {
   return { media, counts };
 }
 
-export function preparedName(name, platform, target, mime) {
+export function preparedName(name, platform, target, mime, fitMode = '') {
   const stem = name.replace(/\.[^./\\]+$/, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')
     .trim().replace(/[. ]+$/, '').slice(0, 90) || 'media';
   const ext = mime.startsWith('video/mp4') ? 'mp4' : mime.startsWith('video/') ? 'webm'
     : mime === 'image/png' ? 'png' : 'jpg';
-  return stem + '-prepared-' + platform + '-' + target.id + '-' + target.w + 'x' + target.h + '.' + ext;
+  const mode = fitModeTag(fitMode);
+  return stem + '-prepared-' + platform + '-' + target.id + '-' + target.w + 'x' + target.h + (mode ? '-' + mode : '') + '.' + ext;
 }
 
 const bytes = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
@@ -282,7 +283,7 @@ function init() {
       const blob = image ? await prepareImage(original, target, fit.value, job.signal)
         : await prepareVideo(originalUrl, target, fit.value, job.signal, value => { progress.value = value; });
       if (job.signal.aborted) throw abortError();
-      filename = preparedName(selected.file.name, platform.value, target, blob.type);
+      filename = preparedName(selected.file.name, platform.value, target, blob.type, fit.value);
       copyUrl = URL.createObjectURL(blob);
       const preview = document.createElement(image ? 'img' : 'video');
       if (image) preview.alt = 'Prepared image preview';

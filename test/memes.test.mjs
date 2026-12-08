@@ -93,3 +93,17 @@ test('composeUrl puts the caption only where the platform supports it', () => {
   assert.equal(composeUrl('nope', 'x'), null);
   assert.equal(fileName('x', getTarget('x', 'landscape').type, '20261129-1700'), 'primomemes-x-landscape-1600x900-20261129-1700.png');
 });
+
+test('same-minute Fit and Fill social exports generate distinct filenames across X, Instagram, and TikTok', () => {
+  const stamp = '20261208-1336';
+  for (const [platform, typeId] of [['x', 'landscape'], ['instagram', 'portrait'], ['tiktok', 'photo']]) {
+    const t = getTarget(platform, typeId).type;
+    const fitBlur = fileName(platform, t, stamp, 'blur');
+    const fitColor = fileName(platform, t, stamp, 'color');
+    const fillCover = fileName(platform, t, stamp, 'cover');
+    assert.equal(new Set([fitBlur, fitColor, fillCover]).size, 3, `${platform} Fit/Fill names must not collide`);
+    assert.match(fitBlur, /-fit-blur-/);
+    assert.match(fitColor, /-fit-color-/);
+    assert.match(fillCover, /-fill-/);
+  }
+});

@@ -479,7 +479,7 @@ async function socialFile() {
   const enc = await encodeForTarget(out, type);
   const d = new Date();
   const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
-  const name = fileName(platform.id, { ...type, format: enc.format }, stamp);
+  const name = fileName(platform.id, { ...type, format: enc.format }, stamp, soc.fit);
   return { file: new File([enc.blob], name, { type: enc.format }), enc, platform, type };
 }
 

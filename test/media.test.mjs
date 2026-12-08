@@ -22,6 +22,12 @@ test('prepared names remain distinct and match the actual encoded format', () =>
   assert.equal(preparedName('photo.PNG', 'instagram', t, 'image/jpeg'), 'photo-prepared-instagram-reel-1080x1920.jpg');
   assert.equal(preparedName('test.MOV', 'instagram', t, 'video/mp4;codecs=avc1'), 'test-prepared-instagram-reel-1080x1920.mp4');
   assert.equal(preparedName('test.MOV', 'instagram', t, 'video/webm'), 'test-prepared-instagram-reel-1080x1920.webm');
+  assert.equal(preparedName('photo.PNG', 'instagram', t, 'image/jpeg', 'contain'), 'photo-prepared-instagram-reel-1080x1920-fit.jpg');
+  assert.equal(preparedName('photo.PNG', 'instagram', t, 'image/jpeg', 'cover'), 'photo-prepared-instagram-reel-1080x1920-fill.jpg');
+  assert.notEqual(
+    preparedName('photo.PNG', 'instagram', t, 'image/jpeg', 'contain'),
+    preparedName('photo.PNG', 'instagram', t, 'image/jpeg', 'cover')
+  );
 });
 
 test('video frames use even dimensions and unique preset IDs', () => {

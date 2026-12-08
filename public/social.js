@@ -141,9 +141,22 @@ export function composeUrl(platformId, caption = '') {
   return u.toString();
 }
 
-export function fileName(platformId, type, stamp) {
+export function fitModeTag(fitMode = '') {
+  const m = String(fitMode || '').trim().toLowerCase();
+  if (!m) return '';
+  if (m === 'cover' || m === 'fill') return 'fill';
+  if (m === 'contain' || m === 'fit') return 'fit';
+  if (m === 'blur' || m === 'color') return `fit-${m}`;
+  return m.replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function fileName(platformId, type, stamp, fitMode = '') {
   const ext = type.format === 'image/png' ? 'png' : 'jpg';
-  return `primomemes-${platformId}-${type.id}-${type.w}x${type.h}-${stamp}.${ext}`;
+  const mode = fitModeTag(fitMode);
+  const parts = ['primomemes', platformId, type.id, `${type.w}x${type.h}`];
+  if (mode) parts.push(mode);
+  parts.push(stamp);
+  return `${parts.join('-')}.${ext}`;
 }
 
 /** Working frame sizes, not a promise of platform upload eligibility. */
